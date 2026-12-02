@@ -1,5 +1,6 @@
 """An injected DB-API connection implementing Skifer's SQL contracts."""
 
+import warnings
 from contextlib import suppress
 from typing import Any
 from uuid import uuid4
@@ -34,6 +35,24 @@ def _literal_component(label: str, value: str) -> str:
 def _quote(name: str) -> str:
     """Quote a platform-returned or already validated T-SQL identifier."""
     return f"[{name.replace(']', ']]')}]"
+
+
+def _escape_string_literal(value: str) -> str:
+    """Escape text embedded between the quotes of a T-SQL string literal."""
+    return value.replace("'", "''")
+
+
+def _add_exception_note(exc: BaseException, note: str) -> None:
+    """Use native exception notes, with a Python 3.10 package fallback."""
+    add_note = getattr(exc, "add_note", None)
+    if add_note is not None:
+        add_note(note)
+        return
+    notes = getattr(exc, "__notes__", None)
+    if notes is None:
+        notes = []
+        exc.__notes__ = notes
+    notes.append(note)
 
 
 def _select(sql: str) -> str:
@@ -204,15 +223,10 @@ class FabricWarehouseConnector:
         with suppress(Exception):
             cursor.close()
 
-    def _refuse_open_transaction(self) -> None:
-        if getattr(self.connection, "autocommit", None) is not True:
-            raise ValueError(
-                "Fabric publication requires an autocommit connection; use "
-                "pyodbc.connect(..., autocommit=True) or the mssql-python equivalent"
-            )
+    def _scalar(self, sql: str):
         cursor = self.connection.cursor()
         try:
-            cursor.execute("SELECT @@TRANCOUNT")
+            cursor.execute(sql)
             row = cursor.fetchone()
         except BaseException:
             with suppress(Exception):
@@ -221,9 +235,42 @@ class FabricWarehouseConnector:
         with suppress(Exception):
             cursor.close()
         if row is None or not row:
-            raise ValueError("Could not determine caller transaction state with @@TRANCOUNT")
-        if row[0] != 0:
-            raise ValueError("Active caller transaction: commit or roll back before publication")
+            raise ValueError(f"Could not read the required scalar value from {sql}")
+        return row[0]
+
+    def _transaction_depth(self) -> int:
+        depth = self._scalar("SELECT @@TRANCOUNT")
+        if not isinstance(depth, int) or isinstance(depth, bool) or depth < 0:
+            raise ValueError(f"Invalid @@TRANCOUNT value: {depth!r}")
+        return depth
+
+    def _refuse_open_transaction(self, *, before: str = "publication") -> None:
+        if getattr(self.connection, "autocommit", None) is not True:
+            raise ValueError(
+                "Fabric publication requires an autocommit connection; use "
+                "pyodbc.connect(..., autocommit=True) or the mssql-python equivalent"
+            )
+        depth = self._transaction_depth()
+        if depth != 0:
+            raise ValueError(
+                f"Active transaction before {before}: @@TRANCOUNT is {depth}; "
+                "commit or roll back before publication"
+            )
+
+    def _require_current_database(self) -> None:
+        current = self._scalar("SELECT DB_NAME()")
+        if current != self.database:
+            raise ValueError(
+                f"Publication requires current database {self.database!r}; got {current!r}"
+            )
+
+    def _require_committed_transaction(self) -> None:
+        depth = self._transaction_depth()
+        if depth != 0:
+            raise ValueError(
+                "COMMIT TRANSACTION left an encompassing transaction open "
+                f"(@@TRANCOUNT is {depth}); publication is not guaranteed committed"
+            )
 
     def _publication_parts(self, fqn: str) -> list[str]:
         parts = _parts(self.resolve_fqn(fqn))
@@ -246,16 +293,42 @@ class FabricWarehouseConnector:
         exact_rows = [row for row in rows if tuple(row[:3]) == expected]
         return None if not exact_rows else exact_rows[0][3]
 
+    def _column_type_details(self, fqn: str) -> list[tuple]:
+        projection = (
+            "[TABLE_CATALOG], [TABLE_SCHEMA], [TABLE_NAME], [COLUMN_NAME], [DATA_TYPE], "
+            "[CHARACTER_MAXIMUM_LENGTH], [NUMERIC_PRECISION], [NUMERIC_SCALE], "
+            "[DATETIME_PRECISION]"
+        )
+        parts, rows = self._catalog(
+            fqn,
+            "COLUMNS",
+            projection,
+            " ORDER BY [ORDINAL_POSITION]",
+        )
+        expected = tuple(parts)
+        exact_rows = [row for row in rows if tuple(row[:3]) == expected]
+        if not exact_rows:
+            raise LookupError(f"Relation {'.'.join(parts)!r} does not exist")
+        return [tuple(row[3:]) for row in exact_rows]
+
     @staticmethod
     def _transit_name(target: str) -> str:
         suffix = f"__skifer_transit_{uuid4().hex}"
         return f"{target[: 128 - len(suffix)]}{suffix}"
 
-    def _drop_transit(self, local_name: str) -> None:
-        # Cleanup must never hide the publication error (and is also best-effort
-        # after success). BaseException deliberately remains visible.
-        with suppress(Exception):
+    def _drop_transit(self, local_name: str, *, warn: bool) -> None:
+        # Cleanup must never hide the publication result. BaseException deliberately
+        # remains visible, while an ordinary driver error is either silent on the
+        # failure path or reported as an orphan on the success path.
+        try:
             self._execute_internal(f"DROP TABLE IF EXISTS {local_name}")
+        except Exception as exc:  # noqa: BLE001 - cleanup must not replace success
+            if warn:
+                warnings.warn(
+                    f"Could not remove orphan transit table {local_name}: {exc}",
+                    RuntimeWarning,
+                    stacklevel=2,
+                )
 
     @staticmethod
     def _append_columns(
@@ -296,9 +369,31 @@ class FabricWarehouseConnector:
             )
         return target_names
 
+    @staticmethod
+    def _check_append_type_details(
+        fqn: str,
+        names: list[str],
+        target_type_details: list[tuple],
+        transit_type_details: list[tuple],
+    ) -> None:
+        target_details = {row[0]: row[1:] for row in target_type_details}
+        transit_details = {row[0]: row[1:] for row in transit_type_details}
+        detail_mismatches = [
+            (name, target_details.get(name), transit_details.get(name))
+            for name in names
+            if target_details.get(name) != transit_details.get(name)
+        ]
+        if detail_mismatches:
+            raise ValueError(
+                "Append type details (DATA_TYPE, CHARACTER_MAXIMUM_LENGTH, "
+                "NUMERIC_PRECISION, NUMERIC_SCALE, DATETIME_PRECISION) must match "
+                f"table {fqn!r}: {detail_mismatches}"
+            )
+
     def create_or_replace_view(self, fqn: str, select_sql: str) -> None:
         select = _select(select_sql)
         target_parts = self._publication_parts(fqn)
+        self._require_current_database()
         self._refuse_open_transaction()
         self._execute_internal(
             f"CREATE OR ALTER VIEW {self._local_name(target_parts)} AS {select}"
@@ -311,6 +406,7 @@ class FabricWarehouseConnector:
             )
         select = _select(select_sql)
         target_parts = self._publication_parts(fqn)
+        self._require_current_database()
         self._refuse_open_transaction()
 
         target_type = self._table_type(".".join(target_parts))
@@ -334,40 +430,88 @@ class FabricWarehouseConnector:
         # query directly avoids both an INSERT wrapper and rewriting caller SQL; H1
         # (a leading WITH after CTAS) remains to be proved against a real Warehouse.
         in_transaction = False
+        transit_may_exist = False
+        cleanup_transit = True
+        succeeded = False
+        target_fqn = ".".join(target_parts)
         try:
+            if target_type is not None:
+                self._refuse_open_transaction(before="BEGIN TRANSACTION")
+                self._execute_internal("BEGIN TRANSACTION")
+                in_transaction = True
+            else:
+                self._refuse_open_transaction(before="transit CTAS")
+            transit_may_exist = True
             self._execute_internal(f"CREATE TABLE {transit_local} AS {select}")
             if mode == "overwrite":
                 if target_type is None:
                     self._execute_internal(
-                        f"EXEC sp_rename N'{transit_local}', N'{target_parts[2]}'"
+                        "EXEC sp_rename "
+                        f"N'{_escape_string_literal(transit_local)}', "
+                        f"N'{_escape_string_literal(target_parts[2])}'"
                     )
-                    return
-                self._execute_internal("BEGIN TRANSACTION")
-                in_transaction = True
-                self._execute_internal(f"DROP TABLE {self._local_name(target_parts)}")
-                self._execute_internal(
-                    f"EXEC sp_rename N'{transit_local}', N'{target_parts[2]}'"
-                )
+                else:
+                    self._execute_internal(f"DROP TABLE {self._local_name(target_parts)}")
+                    self._execute_internal(
+                        "EXEC sp_rename "
+                        f"N'{_escape_string_literal(transit_local)}', "
+                        f"N'{_escape_string_literal(target_parts[2])}'"
+                    )
             else:
                 transit_columns = self.columns(transit_fqn)
-                target_columns = self.columns(".".join(target_parts))
+                target_columns = self.columns(target_fqn)
                 names = self._append_columns(fqn, target_columns, transit_columns)
+                transit_type_details = self._column_type_details(transit_fqn)
+                target_type_details = self._column_type_details(target_fqn)
+                self._check_append_type_details(
+                    fqn,
+                    names,
+                    target_type_details,
+                    transit_type_details,
+                )
                 ordered = ", ".join(_quote(name) for name in names)
-                self._execute_internal("BEGIN TRANSACTION")
-                in_transaction = True
                 self._execute_internal(
                     f"INSERT INTO {self._local_name(target_parts)} ({ordered}) "
                     f"SELECT {ordered} FROM {transit_local}"
                 )
-            self._execute_internal("COMMIT TRANSACTION")
-            in_transaction = False
-        except BaseException:
             if in_transaction:
-                with suppress(Exception):
+                self._execute_internal("COMMIT TRANSACTION")
+                in_transaction = False
+                self._require_committed_transaction()
+            succeeded = True
+        except BaseException as exc:
+            if in_transaction:
+                rollback_succeeded = False
+                try:
                     self._execute_internal("ROLLBACK TRANSACTION")
+                    rollback_succeeded = True
+                except BaseException:  # noqa: BLE001 - preserve the publication error
+                    try:
+                        depth_detail = f"@@TRANCOUNT is {self._transaction_depth()}"
+                    except BaseException:  # noqa: BLE001 - diagnostic best effort
+                        depth_detail = "@@TRANCOUNT could not be read"
+                    _add_exception_note(
+                        exc,
+                        f"ROLLBACK TRANSACTION failed; {depth_detail}; "
+                        "the connection may remain in a transaction.",
+                    )
+                target_restored = False
+                if rollback_succeeded:
+                    try:
+                        target_restored = self._table_type(target_fqn) == "BASE TABLE"
+                    except BaseException:  # noqa: BLE001 - catalog check best effort
+                        target_restored = False
+                if not (rollback_succeeded and target_restored):
+                    cleanup_transit = False
+                    _add_exception_note(
+                        exc,
+                        f"Preserved transit table {transit_fqn!r} because target "
+                        f"{target_fqn!r} was not confirmed restored after the failure.",
+                    )
             raise
         finally:
-            self._drop_transit(transit_local)
+            if transit_may_exist and cleanup_transit:
+                self._drop_transit(transit_local, warn=succeeded)
 
     def capability(self, key):
         return capability("fabric", key)

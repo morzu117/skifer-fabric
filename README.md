@@ -88,22 +88,27 @@ Cette validation refuse donc aussi certains identifiants T-SQL légitimes.
 
 ## Publication
 
-Le connecteur déclare `overwrite` et `append`. `create_or_replace_view` émet une seule instruction
-`CREATE OR ALTER VIEW`. `write_table` matérialise d'abord le `SELECT` dans une table de transit du
-même schéma avec `CREATE TABLE … AS`, puis :
+Le connecteur déclare `overwrite` et `append`, mais ces capacités restent seulement déclarées et
+testées hors ligne : H1 à H3 ne seront prouvées que par le run réel 48.9.
+`create_or_replace_view` émet une seule instruction `CREATE OR ALTER VIEW`. `write_table`
+matérialise le `SELECT` dans une table de transit du même schéma avec `CREATE TABLE … AS`, puis :
 
 - `overwrite` renomme directement le transit si la cible est absente ; si elle existe, elle doit
-  être une `BASE TABLE` exacte et la bascule `DROP TABLE` + `sp_rename` se fait entre des
-  instructions `BEGIN TRANSACTION` et `COMMIT TRANSACTION` du connecteur (D6) ;
-- `append` exige une `BASE TABLE` existante, compare exactement les noms et les valeurs
-  `INFORMATION_SCHEMA.COLUMNS.DATA_TYPE`, puis exécute l'`INSERT` et le `COMMIT` dans une
-  transaction explicite du connecteur.
+  être une `BASE TABLE` exacte et le CTAS, le `DROP TABLE` et le `sp_rename` se font entre des
+  instructions `BEGIN TRANSACTION` et `COMMIT TRANSACTION` du connecteur (D6). Ce remplacement
+  crée un nouvel objet : les permissions, propriétés et l'historique de la cible ne sont pas
+  conservés ;
+- `append` exige une `BASE TABLE` existante, compare exactement les noms et la définition des
+  types, puis exécute le CTAS et l'`INSERT` dans une transaction explicite du connecteur.
 
 Les instructions transactionnelles sont séparées afin de rendre chaque échec observable et de
 pouvoir lancer un `ROLLBACK TRANSACTION` précis. Le transit porte un suffixe hexadécimal aléatoire,
-reste dans la limite T-SQL de 128 caractères, est refusé s'il existe déjà et fait l'objet d'un
-`DROP TABLE IF EXISTS` en meilleur effort après tout CTAS tenté. Une erreur de rollback ou de
-nettoyage ne masque jamais l'erreur de publication.
+reste dans la limite T-SQL de 128 caractères et est refusé s'il existe déjà. Après un échec dans
+la transaction, il n'est supprimé que si le rollback réussit et si le catalogue confirme le
+retour de la cible ; sinon il est conservé et l'exception d'origine le signale dans une note. Un
+rollback raté déclenche aussi une relecture en meilleur effort de `@@TRANCOUNT`. Une erreur de
+nettoyage ne masque jamais l'erreur de publication ; sur le chemin de succès, elle émet un warning
+qui nomme le transit orphelin.
 
 Le SQL de l'appelant est validé par l'arbre `sqlglot` comme une unique requête en lecture seule,
 puis émis sans aucune réécriture, y compris ses espaces et commentaires. Le transit est nécessaire
@@ -112,20 +117,22 @@ table dérivée d'un `INSERT`. H1 — l'acceptation d'un `WITH` en tête du SELE
 reste à prouver par le run réel.
 
 La publication est limitée à la base configurée : après résolution, la première partie du FQN
-doit être exactement `database`. Les DDL utilisent seulement `[schema].[objet]`, puisque
-`CREATE VIEW` ne prend pas de nom de base et que `sp_rename` agit dans la base courante.
+doit être exactement `database`. Comme les DDL utilisent `[schema].[objet]` et que `sp_rename`
+agit dans la base courante, `SELECT DB_NAME()` doit en plus rendre exactement `database` avant
+toute mutation.
 
 Conformément à D7, `supports_caller_transactions=True` et
 `joins_caller_transaction=False`. Avant toute mutation, la connexion doit être en autocommit et
-`SELECT @@TRANCOUNT` doit rendre zéro. Le connecteur ne rejoint donc jamais et ne commit jamais
-une transaction de l'appelant. H3 — la suffisance de `@@TRANCOUNT` à travers les deux pilotes —
-reste non prouvée.
+`SELECT @@TRANCOUNT` doit rendre zéro. Pour les écritures transactionnelles, le connecteur le
+relit immédiatement avant `BEGIN TRANSACTION`, puis exige de nouveau zéro juste après
+`COMMIT TRANSACTION`. Le connecteur ne rejoint donc jamais et ne commit jamais une transaction
+de l'appelant. H3 — la suffisance de ces contrôles à travers les deux pilotes — reste non prouvée.
 
-`append_checks_types=True` signifie une égalité exacte de la chaîne `DATA_TYPE`. Ce contrôle
-détecte par exemple `bigint` contre `int`, mais pas une différence de longueur entre deux
-`varchar(n)` : le catalogue actuellement exposé par `ColumnInfo.type` ne transporte que
-`DATA_TYPE`, pas `CHARACTER_MAXIMUM_LENGTH`. C'est une limite déclarée, à mesurer avant de
-renforcer le contrat.
+`append_checks_types=True` signifie une égalité exacte de `DATA_TYPE`,
+`CHARACTER_MAXIMUM_LENGTH`, `NUMERIC_PRECISION`, `NUMERIC_SCALE` et `DATETIME_PRECISION`, lus par
+paramètres liés pour la cible et le transit. La nullabilité n'est volontairement pas comparée :
+si le transit contient un `NULL` destiné à une colonne `NOT NULL`, l'`INSERT` échoue bruyamment et
+la transaction est annulée.
 
 La suite hors ligne vérifie les séquences et le nettoyage, mais ne prouve pas encore H2 —
 l'atomicité de `DROP TABLE` + `sp_rename` pour un lecteur concurrent — ni H4 — la persistance de
