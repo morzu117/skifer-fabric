@@ -1,0 +1,126 @@
+{
+  "skifer_commit": "b0e28f1311688e838b4daf8362e87cf2576e3cee",
+  "sqlglot_version": "30.37.0",
+  "cases": [
+    {
+      "id": "comparison_filters",
+      "yaml": "select_final:\n- - order_id\n  - order_id\n- - amount\n  - amount\ntables:\n- alias: ord\n  filter:\n  - status:equals:DONE\n  - country:not_equals:IT\n  - order_id:greater_than:1\n  - order_id:less_than:29\n  - amount:greater_than_equal:0\n  - amount:less_than_equal:100\n  name: orders\n",
+      "sql": "WITH [ord] AS (SELECT * FROM [orders] WHERE [status] = 'DONE' AND [country] <> 'IT' AND [order_id] > '1' AND [order_id] < '29' AND [amount] >= '0' AND [amount] <= '100') SELECT [order_id] AS [order_id], [amount] AS [amount] FROM [ord]"
+    },
+    {
+      "id": "membership_ranges_groups",
+      "yaml": "select_final:\n- - order_id\n  - order_id\n- - amount\n  - amount\ntables:\n- alias: ord\n  filter_groups:\n  - - country:in:FR,DE\n    - amount:between:0,100\n  - - country:not_in:FR,DE\n    - amount:not_between:0,10\n  name: orders\n",
+      "sql": "WITH [ord] AS (SELECT * FROM [orders] WHERE (([country] IN ('FR', 'DE') AND ([amount] >= '0' AND [amount] <= '100')) OR (NOT [country] IN ('FR', 'DE') AND ([amount] < '0' OR [amount] > '10')))) SELECT [order_id] AS [order_id], [amount] AS [amount] FROM [ord]"
+    },
+    {
+      "id": "text_filters",
+      "yaml": "select_final:\n- - order_id\n  - order_id\n- - sku\n  - sku\ntables:\n- alias: ord\n  filter:\n  - sku:contains:123\n  - sku:not_contains:456\n  - sku:starts_with:AB\n  - sku:ends_with:X\n  - sku:like:AB%\n  - sku:not_like:CD%\n  name: orders\n",
+      "sql": "WITH [ord] AS (SELECT * FROM [orders] WHERE [sku] LIKE '%123%' AND NOT ([sku] LIKE '%456%') AND [sku] LIKE 'AB%' AND [sku] LIKE '%X' AND [sku] LIKE 'AB%' AND NOT ([sku] LIKE 'CD%')) SELECT [order_id] AS [order_id], [sku] AS [sku] FROM [ord]"
+    },
+    {
+      "id": "nulls_where_groups",
+      "yaml": "select_final:\n- - order_id\n  - order_id\n- - note\n  - note\ntables:\n- alias: ord\n  name: orders\n  quality_checks:\n    drop_nulls_in:\n    - amount\nwhere:\n- order_id:greater_than:2\nwhere_groups:\n- - note:is_null\n- - note:is_not_null\n  - country:equals:FR\n",
+      "sql": "WITH [ord] AS (SELECT * FROM [orders] WHERE NOT [amount] IS NULL) SELECT [order_id] AS [order_id], [note] AS [note] FROM [ord] WHERE [order_id] > '2' AND (([note] IS NULL) OR (NOT [note] IS NULL AND [country] = 'FR'))"
+    },
+    {
+      "id": "text_ops_fields",
+      "yaml": "select_final:\n- - order_id\n  - order_id\n- - note\n  - upper_note\n  - - upper\n- - note\n  - lower_note\n  - - lower\n- - note\n  - size\n  - - length\n- - note\n  - prefix\n  - - substring:1,2\n- - note\n  - middle\n  - - substring:4,3\ntables:\n- alias: ord\n  fields:\n  - - order_id\n    - order_id\n  - - note\n    - note\n    - - trim\n  name: orders\n",
+      "sql": "WITH [ord] AS (SELECT [order_id] AS [order_id], TRIM([note]) AS [note] FROM [orders]) SELECT [order_id] AS [order_id], UPPER([note]) AS [upper_note], LOWER([note]) AS [lower_note], LEN([note]) AS [size], SUBSTRING([note], 1, 2) AS [prefix], SUBSTRING([note], 4, 3) AS [middle] FROM [ord]"
+    },
+    {
+      "id": "numeric_ops",
+      "yaml": "select_final:\n- - order_id\n  - order_id\n- - amount\n  - rounded_2\n  - - round:2\n- - amount\n  - rounded_0\n  - - round:0\n- - amount\n  - absolute\n  - - abs\n- - amount\n  - ceiling\n  - - ceil\n- - amount\n  - filled\n  - - nvl:0\n- - amount\n  - coalesced\n  - - coalesce:0\ntables:\n- alias: ord\n  name: orders\n",
+      "sql": "WITH [ord] AS (SELECT * FROM [orders]) SELECT [order_id] AS [order_id], ROUND([amount], 2) AS [rounded_2], ROUND([amount], 0) AS [rounded_0], ABS([amount]) AS [absolute], CEILING([amount]) AS [ceiling], COALESCE([amount], 0) AS [filled], COALESCE([amount], 0) AS [coalesced] FROM [ord]"
+    },
+    {
+      "id": "bounded_casts",
+      "yaml": "select_final:\n- - numeric_text\n  - number\n  - - cast:double\n- - order_id\n  - text\n  - - cast:string\n- - amount\n  - double_amount\n  - - cast:double\ntables:\n- alias: ord\n  fields:\n  - - order_id\n    - order_id\n  - - order_id\n    - numeric_text\n    - - cast:string\n  - - amount\n    - amount\n  name: orders\n",
+      "sql": "WITH [ord] AS (SELECT [order_id] AS [order_id], TRY_CAST([order_id] AS VARCHAR(MAX)) AS [numeric_text], [amount] AS [amount] FROM [orders]) SELECT TRY_CAST([numeric_text] AS FLOAT) AS [number], TRY_CAST([order_id] AS VARCHAR(MAX)) AS [text], TRY_CAST([amount] AS FLOAT) AS [double_amount] FROM [ord]"
+    },
+    {
+      "id": "split_literal",
+      "yaml": "select_final:\n- - order_id\n  - order_id\n- - sku\n  - prefix\n  - - split:-,0\n- - sku\n  - number\n  - - split:-,1\ntables:\n- alias: ord\n  name: orders\n",
+      "refused": "Capabilities refused for 'fabric': 'op:split': T-SQL has no indexable SPLIT scalar function; STRING_SPLIT is a table-valued function"
+    },
+    {
+      "id": "date_formats",
+      "yaml": "select_final:\n- - order_id\n  - order_id\n- - order_date\n  - original\n- - order_date_text\n  - iso_date\n  - - to_date:yyyy-MM-dd\n- - order_date_fr\n  - fr_date\n  - - to_date:dd/MM/yyyy\ntables:\n- alias: ord\n  name: orders\n",
+      "refused": "Capabilities refused for 'fabric': 'op:to_date': sqlglot renders every Skifer to_date format through STR_TO_TIME, which the Fabric guard refuses"
+    },
+    {
+      "id": "conditional_compact",
+      "yaml": "select_final:\n- - order_id\n  - order_id\n- - amount\n  - magnitude\n  - - when:less_than:0\n    - then:abs\n    - else:col:amount\n- - note\n  - label\n  - - when:is_not_null\n    - then:upper\n    - else:lit:missing\ntables:\n- alias: ord\n  name: orders\n",
+      "sql": "WITH [ord] AS (SELECT * FROM [orders]) SELECT [order_id] AS [order_id], CASE WHEN [amount] < '0' THEN ABS([amount]) ELSE [amount] END AS [magnitude], CASE WHEN NOT [note] IS NULL THEN UPPER([note]) ELSE 'missing' END AS [label] FROM [ord]"
+    },
+    {
+      "id": "conditional_mapping_add_columns",
+      "yaml": "add_columns:\n- ops:\n  - then: round:2\n    when: greater_than:0\n  - else: lit:0\n  source: amount\n  target: rounded\n- ops:\n  - then: lower\n    when: is_not_null\n  - else: lit:missing\n  source: note\n  target: label\nkeep_all_columns: true\ntables:\n- alias: ord\n  name: orders\n",
+      "sql": "WITH [ord] AS (SELECT * FROM [orders]) SELECT *, CASE WHEN [amount] > '0' THEN ROUND([amount], 2) ELSE 0 END AS [rounded], CASE WHEN NOT [note] IS NULL THEN LOWER([note]) ELSE 'missing' END AS [label] FROM [ord]"
+    },
+    {
+      "id": "aggregates_having",
+      "yaml": "add_columns:\n- - country\n  - country_code\n  - - upper\naggregate:\n  group_by:\n  - country_code\n  having:\n  - nb_orders:greater_than:1\n  measures:\n  - - amount\n    - total\n    - sum\n  - - amount\n    - minimum\n    - min\n  - - amount\n    - maximum\n    - max\n  - - order_id\n    - nb_orders\n    - count\n  - - '*'\n    - nb_rows\n    - count\n  - - customer_id\n    - customers\n    - count_distinct\n  - - amount\n    - distinct_total\n    - sum_distinct\ntables:\n- alias: ord\n  name: orders\n",
+      "refused": "HAVING cannot reference a SELECT alias for target 'fabric'."
+    },
+    {
+      "id": "double_statistics",
+      "yaml": "aggregate:\n  group_by:\n  - country\n  measures:\n  - - unit_price\n    - mean\n    - avg\ntables:\n- alias: ord\n  name: orders\n",
+      "sql": "WITH [ord] AS (SELECT * FROM [orders]) SELECT [country], AVG([unit_price]) AS [mean] FROM (SELECT * FROM [ord]) AS [_skifer_src] GROUP BY [country]"
+    },
+    {
+      "id": "double_dispersion",
+      "yaml": "aggregate:\n  group_by:\n  - country\n  measures:\n  - - unit_price\n    - stdev\n    - stddev\n  - - unit_price\n    - variance\n    - variance\ntables:\n- alias: ord\n  name: orders\n",
+      "sql": "WITH [ord] AS (SELECT * FROM [orders]) SELECT [country], STDEV([unit_price]) AS [stdev], VAR([unit_price]) AS [variance] FROM (SELECT * FROM [ord]) AS [_skifer_src] GROUP BY [country]"
+    },
+    {
+      "id": "functional_dependency_first_last",
+      "yaml": "aggregate:\n  group_by:\n  - country\n  measures:\n  - - country_name\n    - first_name\n    - first\n  - - country_name\n    - last_name\n    - last\njoin:\n- table_from:\n  - ord\n  - country\n  table_to:\n  - cty\n  - country\n  type: inner\ntables:\n- alias: ord\n  name: orders\n- alias: cty\n  name: countries\n",
+      "refused": "Capabilities refused for 'fabric': 'agg:first': T-SQL has no FIRST/LAST aggregate, and the result would be non-deterministic without ORDER BY; 'agg:last': T-SQL has no FIRST/LAST aggregate, and the result would be non-deterministic without ORDER BY"
+    },
+    {
+      "id": "approx_distinct_small_cardinality",
+      "yaml": "aggregate:\n  group_by:\n  - country\n  measures:\n  - - customer_id\n    - customers\n    - approx_count_distinct\ntables:\n- alias: ord\n  name: orders\n",
+      "sql": "WITH [ord] AS (SELECT * FROM [orders]) SELECT [country], APPROX_COUNT_DISTINCT([customer_id]) AS [customers] FROM (SELECT * FROM [ord]) AS [_skifer_src] GROUP BY [country]"
+    },
+    {
+      "id": "decimal_text_on_non_integer_columns",
+      "yaml": "select_final:\n- - order_id\n  - order_id\n- - unit_price\n  - unit_price\ntables:\n- alias: ord\n  filter:\n  - unit_price:greater_than:0.75\n  - amount:less_than_equal:50.5\n  name: orders\n",
+      "sql": "WITH [ord] AS (SELECT * FROM [orders] WHERE [unit_price] > '0.75' AND [amount] <= '50.5') SELECT [order_id] AS [order_id], [unit_price] AS [unit_price] FROM [ord]"
+    },
+    {
+      "id": "join_inner",
+      "yaml": "join:\n- table_from:\n  - ord\n  - customer_id\n  table_to:\n  - cust\n  - cust_id\n  type: inner\nselect_final:\n- - order_id\n  - order_id\n- - customer_id\n  - customer_id\n- - name\n  - customer_name\n- - segment\n  - segment\ntables:\n- alias: ord\n  name: orders\n- alias: cust\n  fields:\n  - - customer_id\n    - cust_id\n  - - name\n    - name\n  - - segment\n    - segment\n  name: customers\n",
+      "sql": "WITH [ord] AS (SELECT * FROM [orders]), [cust] AS (SELECT [customer_id] AS [cust_id], [name] AS [name], [segment] AS [segment] FROM [customers]) SELECT [order_id] AS [order_id], [customer_id] AS [customer_id], [name] AS [customer_name], [segment] AS [segment] FROM [ord] INNER JOIN [cust] ON [ord].[customer_id] = [cust].[cust_id]"
+    },
+    {
+      "id": "join_left",
+      "yaml": "join:\n- table_from:\n  - ord\n  - customer_id\n  table_to:\n  - cust\n  - cust_id\n  type: left\nselect_final:\n- - order_id\n  - order_id\n- - customer_id\n  - customer_id\n- - name\n  - customer_name\n- - segment\n  - segment\ntables:\n- alias: ord\n  name: orders\n- alias: cust\n  fields:\n  - - customer_id\n    - cust_id\n  - - name\n    - name\n  - - segment\n    - segment\n  name: customers\n",
+      "sql": "WITH [ord] AS (SELECT * FROM [orders]), [cust] AS (SELECT [customer_id] AS [cust_id], [name] AS [name], [segment] AS [segment] FROM [customers]) SELECT [order_id] AS [order_id], [customer_id] AS [customer_id], [name] AS [customer_name], [segment] AS [segment] FROM [ord] LEFT JOIN [cust] ON [ord].[customer_id] = [cust].[cust_id]"
+    },
+    {
+      "id": "join_right",
+      "yaml": "join:\n- table_from:\n  - ord\n  - customer_id\n  table_to:\n  - cust\n  - cust_id\n  type: right\nselect_final:\n- - order_id\n  - order_id\n- - customer_id\n  - customer_id\n- - name\n  - customer_name\n- - segment\n  - segment\ntables:\n- alias: ord\n  name: orders\n- alias: cust\n  fields:\n  - - customer_id\n    - cust_id\n  - - name\n    - name\n  - - segment\n    - segment\n  name: customers\n",
+      "sql": "WITH [ord] AS (SELECT * FROM [orders]), [cust] AS (SELECT [customer_id] AS [cust_id], [name] AS [name], [segment] AS [segment] FROM [customers]) SELECT [order_id] AS [order_id], [customer_id] AS [customer_id], [name] AS [customer_name], [segment] AS [segment] FROM [ord] RIGHT JOIN [cust] ON [ord].[customer_id] = [cust].[cust_id]"
+    },
+    {
+      "id": "join_full",
+      "yaml": "join:\n- table_from:\n  - ord\n  - customer_id\n  table_to:\n  - cust\n  - cust_id\n  type: full\nselect_final:\n- - order_id\n  - order_id\n- - customer_id\n  - customer_id\n- - name\n  - customer_name\n- - segment\n  - segment\ntables:\n- alias: ord\n  name: orders\n- alias: cust\n  fields:\n  - - customer_id\n    - cust_id\n  - - name\n    - name\n  - - segment\n    - segment\n  name: customers\n",
+      "sql": "WITH [ord] AS (SELECT * FROM [orders]), [cust] AS (SELECT [customer_id] AS [cust_id], [name] AS [name], [segment] AS [segment] FROM [customers]) SELECT [order_id] AS [order_id], [customer_id] AS [customer_id], [name] AS [customer_name], [segment] AS [segment] FROM [ord] FULL OUTER JOIN [cust] ON [ord].[customer_id] = [cust].[cust_id]"
+    },
+    {
+      "id": "join_cross",
+      "yaml": "join:\n- table_from: ord\n  table_to: cust\n  type: cross\nselect_final:\n- - order_id\n  - order_id\n- - customer_id\n  - customer_id\n- - name\n  - customer_name\n- - segment\n  - segment\ntables:\n- alias: ord\n  name: orders\n- alias: cust\n  fields:\n  - - customer_id\n    - cust_id\n  - - name\n    - name\n  - - segment\n    - segment\n  name: customers\n",
+      "sql": "WITH [ord] AS (SELECT * FROM [orders]), [cust] AS (SELECT [customer_id] AS [cust_id], [name] AS [name], [segment] AS [segment] FROM [customers]) SELECT [order_id] AS [order_id], [customer_id] AS [customer_id], [name] AS [customer_name], [segment] AS [segment] FROM [ord] CROSS JOIN [cust]"
+    },
+    {
+      "id": "join_left_semi",
+      "yaml": "join:\n- table_from:\n  - ord\n  - customer_id\n  table_to:\n  - cust\n  - cust_id\n  type: left_semi\nselect_final:\n- - order_id\n  - order_id\n- - customer_id\n  - customer_id\ntables:\n- alias: ord\n  name: orders\n- alias: cust\n  fields:\n  - - customer_id\n    - cust_id\n  - - name\n    - name\n  - - segment\n    - segment\n  name: customers\n",
+      "sql": "WITH [ord] AS (SELECT * FROM [orders]), [cust] AS (SELECT [customer_id] AS [cust_id], [name] AS [name], [segment] AS [segment] FROM [customers]) SELECT [order_id] AS [order_id], [customer_id] AS [customer_id] FROM [ord] WHERE EXISTS(SELECT 1 FROM [cust] WHERE [ord].[customer_id] = [cust].[cust_id])"
+    },
+    {
+      "id": "join_left_anti",
+      "yaml": "join:\n- table_from:\n  - ord\n  - customer_id\n  table_to:\n  - cust\n  - cust_id\n  type: left_anti\nselect_final:\n- - order_id\n  - order_id\n- - customer_id\n  - customer_id\ntables:\n- alias: ord\n  name: orders\n- alias: cust\n  fields:\n  - - customer_id\n    - cust_id\n  - - name\n    - name\n  - - segment\n    - segment\n  name: customers\n",
+      "sql": "WITH [ord] AS (SELECT * FROM [orders]), [cust] AS (SELECT [customer_id] AS [cust_id], [name] AS [name], [segment] AS [segment] FROM [customers]) SELECT [order_id] AS [order_id], [customer_id] AS [customer_id] FROM [ord] WHERE NOT EXISTS(SELECT 1 FROM [cust] WHERE [ord].[customer_id] = [cust].[cust_id])"
+    }
+  ]
+}

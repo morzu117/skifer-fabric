@@ -102,5 +102,7 @@ _SUCCESS
 .skifer_observability.db
 claude_max_justification.txt
 
-# Reviewed SQL snapshots are source fixtures, not generated runtime data.
+# Reviewed SQL and parity snapshots are source fixtures, not generated runtime data.
 !tests/fixtures/snowflake_sql.json
+!tests/fixtures/fabric_sql.json
+!tests/fixtures/parity_reference.json

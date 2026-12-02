@@ -6,6 +6,12 @@ All notable changes to this project are documented here. The format follows
 ## [Unreleased]
 
 ### Added
+- Plan 48.8: stateful SQLite/sqlglot conformance emulator with internal-cursor leak checks,
+  connector-specific faulty variants, 24 compiler goldens and a generated Fabric capability
+  table, plus a fully collected but opt-in real-Warehouse suite covering H1-H6 and H10-H11.
+  The offline suite proves no Fabric behavior; one pre-transaction-guard mutation variant exposes
+  a shared-kit gap, and the copied 23-case Spark reference intentionally fails loudly for the
+  newer twenty-fourth case rather than weakening parity.
 - Plan 48.7: hardened byte-preserving view and table publication with an exact `DB_NAME()` guard,
   transaction-depth checks around connector transactions, commit-safe warnings, uncertain-outcome
   rollback diagnostics, named orphan-cleanup notes, full append type-detail comparison, escaped

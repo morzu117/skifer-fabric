@@ -9,8 +9,22 @@ version ne doit être publiée sur PyPI avant le run réel vert du point 48.9.
 
 Le point 48.9 remplacera la valeur `pending` du marqueur ci-dessus par `passed` seulement après
 un run réel réussi et documenté. Le workflow PyPI refuse toute version tant que cette valeur
-n'est pas posée. Les points 48.5 à 48.7 fournissent l'exécution du SQL appelant, une lecture
-bornée du curseur natif, le catalogue et la publication hors ligne sur faux curseur.
+n'est pas posée. Les points 48.5 à 48.8 fournissent l'exécution du SQL appelant, une lecture
+bornée du curseur natif, le catalogue, la publication et leurs preuves hors ligne.
+
+## Ce qui est prouvé / ce qui ne l'est pas
+
+Le kit commun `ConnectorConformance` passe contre un émulateur à état. SQLite exécute réellement
+les mutations et les rollbacks ; `sqlglot` translate le T-SQL ordinaire, et une couche explicite
+émule `@@TRANCOUNT`, `DB_NAME()`, `sp_rename`, `CREATE OR ALTER VIEW` et
+`INFORMATION_SCHEMA`. Chaque contrôle vérifie que tous les curseurs internes du connecteur sont
+fermés. Les 24 cas de parité du cœur sont aussi figés à l'octet : 20 rendus Fabric et quatre
+refus explicites.
+
+**Cela ne prouve rien sur Microsoft Fabric.** L'émulateur ne reproduit ni le parseur du
+Warehouse, ni ses types, son catalogue, ses verrous, ses transactions distribuées, ni le
+comportement de `mssql-python`. Les goldens prouvent seulement la stabilité et la reparsabilité
+du compilateur. Seule la suite opt-in de 48.9 peut transformer une capacité en `Supported`.
 
 ## Installation et pilotes
 
@@ -208,18 +222,119 @@ uv pip install --python .venv/bin/python --no-deps -e '.[semantic,dev]'
 Les marqueurs `TODO(plan48-48.4)` du manifeste et de la CI rappellent cette borne provisoire. La
 garde de publication PyPI exige leur retrait du manifeste avant toute release de production.
 
+## Run réel écrit pour 48.9
+
+La suite `tests/test_integration.py` n'importe le pilote qu'après activation et crée un schéma
+jetable `skifer_it_<uuid>`, vidé puis supprimé en `finally`. Installer le pilote recommandé :
+
+```bash
+pip install 'skifer-fabric[mssql]'
+```
+
+Deux modes de configuration sont acceptés, sans aucune valeur enregistrée dans le dépôt :
+
+- chaîne complète : `SKIFER_FABRIC_CONNECTION_STRING` et `SKIFER_FABRIC_DATABASE` ;
+- paramètres : `SKIFER_FABRIC_SERVER`, `SKIFER_FABRIC_DATABASE`,
+  `SKIFER_FABRIC_USER`, `SKIFER_FABRIC_PASSWORD`.
+
+Lancer explicitement :
+
+```bash
+SKIFER_FABRIC_INTEGRATION=1 .venv/bin/pytest -q tests/test_integration.py
+```
+
+Sans le drapeau ou une variable requise, les 60 contrôles se collectent et se sautent. La parité
+utilise la fixture Spark copiée de `skifer-duckdb` (23 cas, SHA-256
+`72e5a80ded41ff4cc1ce8387e19fa6c9737da20b941624c021e3514e73e6fcdd`) et exactement
+`skifer.testing.normalize`. Le vingt-quatrième cas du cœur,
+`decimal_text_on_non_integer_columns`, est bien paramétré mais fait échouer le run réel tant
+qu'une nouvelle référence Spark ne lui fournit pas de lignes : il n'est ni omis ni comparé par
+une règle assouplie. Tout autre écart doit devenir une ligne `Conditional` ou `Refused` motivée
+dans le cœur, jamais une adaptation de la comparaison.
+
 ## Hypothèses ouvertes avant les runs réels
 
-- H1 — `CREATE TABLE … AS` accepte une CTE en tête du `SELECT`.
-- H2 — `DROP TABLE` puis `sp_rename` dans une transaction explicite est atomique pour un lecteur concurrent.
-- H3 — `@@TRANCOUNT` suffit à détecter une transaction de l'appelant à travers le pilote.
-- H4 — `TRY_CAST(… AS VARCHAR(MAX))` est accepté dans une table persistée.
-- H5 — Les divergences de sens relevées par le Plan 48 se manifestent comme prévu sur Fabric.
-- H6 — `INFORMATION_SCHEMA` reflète sans délai un objet créé dans la même session.
-- H7 — Une vue créée sur le SQL analytics endpoint survit à la resynchronisation des métadonnées.
-- H10 — Plusieurs curseurs actifs par connexion avec `mssql-python`/`pyodbc` ; hypothèse levée par
-  le run réel du point 48.9.
-- H11 — Le CTAS et `sp_rename` sont acceptés par Fabric Warehouse dans une transaction explicite ;
-  si ce n'est pas le cas, l'overwrite d'une cible existante échoue sans perte grâce au rollback.
+| Hypothèse | Scénario qui doit la lever |
+| --- | --- |
+| H1 — CTAS avec `WITH` | `test_h1_ctas_accepts_a_leading_with_clause` (48.9) |
+| H2 — atomicité `DROP` + `sp_rename` pour un lecteur concurrent | `test_h2_drop_and_sp_rename_are_atomic_for_a_concurrent_reader` (48.9) |
+| H3 — `@@TRANCOUNT` via le pilote | kit réel complet et `test_h3_trancount_detects_and_preserves_a_caller_transaction` (48.9) |
+| H4 — `TRY_CAST(... AS VARCHAR(MAX))` persisté | `test_h4_try_cast_varchar_max_persists_through_ctas` (48.9) |
+| H5 — divergences de sens du Plan 48 §2.1 | `test_h5_non_refused_case_matches_unmodified_spark_reference` (48.9) |
+| H6 — visibilité immédiate `INFORMATION_SCHEMA` | kit réel complet et `test_h6_information_schema_is_immediately_visible` (48.9) |
+| H7 — vue du SQL endpoint après resynchronisation | scénario SQL analytics endpoint à écrire/exécuter en 48.10 ; hors Warehouse 48.9 |
+| H8 — `SHALLOW CLONE` sur le runtime Delta | sonde Lakehouse Spark 48.11 ; hors de ce connecteur Warehouse |
+| H9 — FQN trois parties dans un notebook | sonde Lakehouse Spark 48.11 ; hors de ce connecteur Warehouse |
+| H10 — curseurs multiples par connexion | `test_h10_mssql_python_allows_two_active_cursors_on_one_connection` (48.9) |
+| H11 — CTAS/`sp_rename` en transaction explicite | kit réel complet et `test_h11_ctas_drop_and_sp_rename_run_in_an_explicit_transaction` (48.9) |
+
+## Matrice de capacités Fabric
+
+Cette table est générée depuis la matrice du cœur par
+`python scripts/render_capabilities.py`. Aucun statut n'est `Supported` avant 48.9.
+
+<!-- capability-matrix:start -->
+| Clé | Statut | Motif |
+| --- | --- | --- |
+| `agg:approx_count_distinct` | Conditional | APPROX_COUNT_DISTINCT uses an engine-specific approximate algorithm |
+| `agg:avg` | Conditional | T-SQL AVG over an integer expression returns an integer |
+| `agg:count` | Conditional | parity not executed against a Fabric Warehouse |
+| `agg:count_distinct` | Conditional | T-SQL COUNT(DISTINCT ...) treats values differing only by trailing spaces as equal |
+| `agg:first` | Refused | T-SQL has no FIRST/LAST aggregate, and the result would be non-deterministic without ORDER BY |
+| `agg:last` | Refused | T-SQL has no FIRST/LAST aggregate, and the result would be non-deterministic without ORDER BY |
+| `agg:max` | Conditional | parity not executed against a Fabric Warehouse |
+| `agg:min` | Conditional | parity not executed against a Fabric Warehouse |
+| `agg:stddev` | Conditional | parity not executed against a Fabric Warehouse |
+| `agg:sum` | Conditional | T-SQL SUM over an INT expression returns INT and raises on overflow; Spark returns BIGINT |
+| `agg:sum_distinct` | Conditional | parity not executed against a Fabric Warehouse |
+| `agg:variance` | Conditional | parity not executed against a Fabric Warehouse |
+| `filter:between` | Conditional | T-SQL pads the shorter string with trailing spaces before string comparisons |
+| `filter:contains` | Conditional | only '[' opens a T-SQL LIKE character class; the Fabric guard also refuses ']' and '\' conservatively because Spark patterns are not portable |
+| `filter:ends_with` | Conditional | only '[' opens a T-SQL LIKE character class; the Fabric guard also refuses ']' and '\' conservatively because Spark patterns are not portable |
+| `filter:equals` | Conditional | T-SQL pads the shorter string with trailing spaces before string comparisons |
+| `filter:greater_than` | Conditional | T-SQL pads the shorter string with trailing spaces before string comparisons |
+| `filter:greater_than_equal` | Conditional | T-SQL pads the shorter string with trailing spaces before string comparisons |
+| `filter:in` | Conditional | T-SQL pads the shorter string with trailing spaces before string comparisons |
+| `filter:is_not_null` | Conditional | parity not executed against a Fabric Warehouse |
+| `filter:is_null` | Conditional | parity not executed against a Fabric Warehouse |
+| `filter:less_than` | Conditional | T-SQL pads the shorter string with trailing spaces before string comparisons |
+| `filter:less_than_equal` | Conditional | T-SQL pads the shorter string with trailing spaces before string comparisons |
+| `filter:like` | Conditional | only '[' opens a T-SQL LIKE character class; the Fabric guard also refuses ']' and '\' conservatively because Spark patterns are not portable |
+| `filter:not_between` | Conditional | T-SQL pads the shorter string with trailing spaces before string comparisons |
+| `filter:not_contains` | Conditional | only '[' opens a T-SQL LIKE character class; the Fabric guard also refuses ']' and '\' conservatively because Spark patterns are not portable |
+| `filter:not_equals` | Conditional | T-SQL pads the shorter string with trailing spaces before string comparisons |
+| `filter:not_in` | Conditional | T-SQL pads the shorter string with trailing spaces before string comparisons |
+| `filter:not_like` | Conditional | only '[' opens a T-SQL LIKE character class; the Fabric guard also refuses ']' and '\' conservatively because Spark patterns are not portable |
+| `filter:sql` | Refused | raw SQL fragments are authored in Spark SQL and are not rendered for another target |
+| `filter:starts_with` | Conditional | only '[' opens a T-SQL LIKE character class; the Fabric guard also refuses ']' and '\' conservatively because Spark patterns are not portable |
+| `join:cross` | Conditional | sqlglot renders a keyless cross join as CROSS JOIN, without executed Warehouse parity |
+| `join:full` | Conditional | same-named keys emit USING and are refused by the Fabric guard; differently named keys emit ON |
+| `join:inner` | Conditional | same-named keys emit USING and are refused by the Fabric guard; differently named keys emit ON |
+| `join:left` | Conditional | same-named keys emit USING and are refused by the Fabric guard; differently named keys emit ON |
+| `join:left_anti` | Conditional | same-named keys emit USING and are refused by the Fabric guard; differently named keys render as WHERE NOT EXISTS |
+| `join:left_semi` | Conditional | same-named keys emit USING and are refused by the Fabric guard; differently named keys render as WHERE EXISTS |
+| `join:right` | Conditional | same-named keys emit USING and are refused by the Fabric guard; differently named keys emit ON |
+| `literal:decimal_text` | Conditional | T-SQL type precedence implicitly converts decimal-looking text according to the compared column type |
+| `literal:like_backslash` | Refused | '\' is a LIKE escape on Spark and a literal character on the target |
+| `op:abs` | Conditional | parity not executed against a Fabric Warehouse |
+| `op:cast` | Conditional | TRY_CAST returns NULL where Spark ANSI raises; sqlglot maps type names, and the Fabric guard refuses DECIMAL or BINARY without parameters |
+| `op:ceil` | Conditional | parity not executed against a Fabric Warehouse |
+| `op:coalesce` | Conditional | parity not executed against a Fabric Warehouse |
+| `op:col` | Conditional | parity not executed against a Fabric Warehouse |
+| `op:else` | Conditional | parity not executed against a Fabric Warehouse |
+| `op:expr` | Refused | raw SQL fragments are authored in Spark SQL and are not rendered for another target |
+| `op:length` | Conditional | T-SQL LEN ignores trailing spaces |
+| `op:lit` | Conditional | parity not executed against a Fabric Warehouse |
+| `op:lower` | Conditional | parity not executed against a Fabric Warehouse |
+| `op:nvl` | Conditional | parity not executed against a Fabric Warehouse |
+| `op:round` | Conditional | Spark rounds a DOUBLE half-up on its decimal representation; T-SQL ROUND over FLOAT operates on the binary floating-point value |
+| `op:split` | Refused | T-SQL has no indexable SPLIT scalar function; STRING_SPLIT is a table-valued function |
+| `op:substring` | Conditional | in T-SQL, a start less than or equal to 0 does not follow Spark semantics: Spark treats 0 as 1 and a negative start from the end; the Fabric guard therefore requires a literal start greater than or equal to 1 |
+| `op:then` | Conditional | parity not executed against a Fabric Warehouse |
+| `op:to_date` | Refused | sqlglot renders every Skifer to_date format through STR_TO_TIME, which the Fabric guard refuses |
+| `op:trim` | Conditional | parity not executed against a Fabric Warehouse |
+| `op:upper` | Conditional | parity not executed against a Fabric Warehouse |
+| `op:when` | Conditional | parity not executed against a Fabric Warehouse |
+<!-- capability-matrix:end -->
 
 MIT — voir [LICENSE](LICENSE).
