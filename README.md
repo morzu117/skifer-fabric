@@ -3,23 +3,26 @@
 Squelette du connecteur SQL mince pour Skifer. **Rien n'a été exécuté contre un Warehouse
 Microsoft Fabric.** Aucune capacité `fabric` n'est `Supported` dans la matrice du cœur : les
 capacités restent `Conditional` ou `Refused`. Conformément à la décision D4 du Plan 48, aucune
-version 0.1 finale ne doit être publiée sur PyPI avant le run réel vert du point 48.9.
+version ne doit être publiée sur PyPI avant le run réel vert du point 48.9.
 
 <!-- FABRIC_REAL_RUN_STATUS=pending -->
 
 Le point 48.9 remplacera la valeur `pending` du marqueur ci-dessus par `passed` seulement après
-un run réel réussi et documenté. Le workflow PyPI refuse une version finale 0.1.x tant que cette
-valeur n'est pas posée. Le paquet 48.4 ne contient pas encore de classe connecteur : elle arrive
-au point 48.5.
+un run réel réussi et documenté. Le workflow PyPI refuse toute version tant que cette valeur
+n'est pas posée. Le paquet 48.4 ne contient pas encore de classe connecteur : elle arrive au
+point 48.5.
 
 ## Installation et pilotes
 
-La dépendance minimale est `skifer-core[dialects]>=4.2.0,<5`. Aucun pilote n'est une dépendance
-dure. L'application crée et possède la connexion DB-API, puis l'injecte au futur connecteur ; le
-connecteur ne lira aucun secret, ne construira aucun jeton et ne fermera pas cette connexion.
+La dépendance minimale provisoire est `skifer-core[dialects]>=4.2.0,<5` ; elle sera remplacée par
+la release choisie qui publiera la cible `fabric` et le kit des points 48.0 à 48.3. Aucun pilote
+n'est une dépendance dure. L'application crée et possède la connexion DB-API, puis l'injecte au
+futur connecteur ; le connecteur ne lira aucun secret, ne construira aucun jeton et ne fermera
+pas cette connexion.
 
-Le pilote recommandé est `mssql-python`, qui ne demande pas l'installation d'un gestionnaire
-ODBC système :
+Le fournisseur présente le pilote recommandé `mssql-python` comme ne demandant pas de pilote
+ODBC à installer séparément. Cette annonce n'est pas vérifiée ici et des bibliothèques système
+peuvent rester requises sous Linux :
 
 ```bash
 pip install 'skifer-fabric[mssql]'
@@ -38,8 +41,9 @@ pip install 'skifer-fabric[semantic]'
 ```
 
 Les bornes basses sont `mssql-python>=1.0.0` pour partir de sa première ligne stable et
-`pyodbc>=5.0.0` pour cibler sa branche majeure moderne sur les versions de Python prises en
-charge. Leur comportement contre Fabric n'est pas prouvé par ce squelette.
+`pyodbc>=5.0.0` comme borne basse de la série 5. Les roues pour les versions récentes de Python
+arrivent dans des versions 5.x ultérieures, que le résolveur sélectionne. Leur comportement
+contre Fabric n'est pas prouvé par ce squelette.
 
 ## Cible et règles de nommage
 
@@ -47,8 +51,13 @@ Une seule cible du cœur, `fabric`, couvre le Warehouse T-SQL et le SQL analytic
 Lakehouse. Le Warehouse constitue le premier jalon. Le même connecteur visera l'endpoint en
 lecture seule au point 48.10 ; cette capacité n'est pas encore implémentée ni mesurée.
 
-La collation par défaut de Fabric est sensible à la casse. Les noms de bases, schémas, tables et
-colonnes devront donc conserver leur casse exacte ; aucun repli implicite n'est promis.
+La collation par défaut est `Latin1_General_100_BIN2_UTF8`, sensible à la casse ; une variante
+insensible peut être choisie à la création de l'élément. Skifer exige et documente la casse
+exacte. Ces propriétés restent à prouver en 48.9/48.10.
+
+Ce squelette prouve déjà localement que le paquet public s'importe sans pilote DB-API installé,
+que les distributions source et wheel se construisent, et que leurs métadonnées passent
+`twine check`. Il ne prouve aucun comportement contre un endpoint Fabric.
 
 ## Développement local contre le checkout du cœur
 
@@ -63,14 +72,13 @@ uv pip install --python .venv/bin/python \
   /path/to/skifer/packaging/skifer pytest ruff build twine
 uv pip install --python .venv/bin/python --no-deps -e '.[semantic,dev]'
 .venv/bin/pytest -q
-.venv/bin/ruff check src/ tests/
+.venv/bin/ruff check src/ tests/ scripts/
 .venv/bin/python -m build
 .venv/bin/twine check dist/*
 ```
 
-La borne `4.2.0` est provisoire. Les marqueurs `TODO(plan48-48.4)` du manifeste et de la CI
-demandent de la remplacer par la release choisie qui publiera la cible `fabric` et le kit des
-points 48.0 à 48.3.
+Les marqueurs `TODO(plan48-48.4)` du manifeste et de la CI rappellent cette borne provisoire. La
+garde de publication PyPI exige leur retrait du manifeste avant toute release de production.
 
 ## Hypothèses ouvertes avant les runs réels
 

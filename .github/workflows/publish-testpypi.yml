@@ -3,13 +3,13 @@ name: Publish to TestPyPI
 on:
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 jobs:
   build-and-publish:
     runs-on: ubuntu-latest
     environment: test
-
-    permissions:
-      contents: read
 
     steps:
       - uses: actions/checkout@v4
