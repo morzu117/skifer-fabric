@@ -1,0 +1,64 @@
+# D4: do not publish a final 0.1 release before the real Fabric run in Plan 48.9 is green.
+name: Publish to PyPI
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+jobs:
+  build-and-publish:
+    runs-on: ubuntu-latest
+    environment: prod
+
+    permissions:
+      contents: read
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Build distribution
+        run: |
+          python -m pip install build twine
+          python -m build
+
+      - name: Enforce the Plan 48.9 real-run gate for final 0.1 releases
+        run: |
+          python - <<'PY'
+          from email.parser import Parser
+          from pathlib import Path
+          from zipfile import ZipFile
+
+          from packaging.version import Version
+
+          wheel = next(Path("dist").glob("*.whl"))
+          with ZipFile(wheel) as archive:
+              metadata_path = next(name for name in archive.namelist() if name.endswith(".dist-info/METADATA"))
+              metadata = Parser().parsestr(archive.read(metadata_path).decode())
+
+          built_version = Version(metadata["Version"])
+          is_final_0_1 = (
+              built_version.release[:2] == (0, 1)
+              and not built_version.is_prerelease
+              and not built_version.is_devrelease
+          )
+          run_passed = "<!-- FABRIC_REAL_RUN_STATUS=passed -->" in Path("README.md").read_text()
+          if is_final_0_1 and not run_passed:
+              raise SystemExit(
+                  f"refusing skifer-fabric {built_version}: Plan 48.9 real-run marker is not passed"
+              )
+          PY
+
+      - name: Check distribution
+        run: python -m twine check dist/*
+
+      - name: Publish to PyPI
+        uses: pypa/gh-action-pypi-publish@release/v1
+        with:
+          password: ${{ secrets.PRODAPITOKENPYPI }}

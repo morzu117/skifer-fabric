@@ -1,0 +1,62 @@
+[build-system]
+requires = ["setuptools>=77.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "skifer-fabric"
+version = "0.1.0.dev0"
+description = "Skifer connector for Microsoft Fabric: execution, catalog and publication contracts, no business logic."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Julien Houbart", email = "houbartjulien80@gmail.com" }]
+keywords = ["skifer", "Microsoft Fabric", "data-engineering", "declarative", "yaml", "sql"]
+requires-python = ">=3.10"
+# TODO(plan48-48.4): set the lower bound to the user-selected release that publishes Plan 48.0-48.3 (fabric target) before releasing this connector.
+dependencies = [
+    "skifer-core[dialects]>=4.2.0,<5",
+]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Operating System :: OS Independent",
+    "Development Status :: 1 - Planning",
+    "Intended Audience :: Developers",
+    "Topic :: Database",
+]
+
+[project.urls]
+Homepage = "https://github.com/morzu117/skifer-fabric"
+Repository = "https://github.com/morzu117/skifer-fabric"
+Changelog = "https://github.com/morzu117/skifer-fabric/blob/main/CHANGELOG.md"
+"Skifer" = "https://github.com/morzu117/skifer"
+
+[project.optional-dependencies]
+mssql = [
+    "mssql-python>=1.0.0",
+]
+pyodbc = [
+    "pyodbc>=5.0.0",
+]
+# TODO(plan48-48.4): set the lower bound to the user-selected release that publishes Plan 48.0-48.3 (fabric target) before releasing this connector.
+semantic = [
+    "skifer>=4.2.0,<5",
+]
+dev = [
+    "pytest>=7.0",
+    "ruff>=0.1.0",
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"

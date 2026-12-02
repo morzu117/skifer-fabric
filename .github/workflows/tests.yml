@@ -1,0 +1,37 @@
+name: Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  pytest:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.10", "3.11", "3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+      - name: Install
+        run: |
+          # TODO(plan48-48.4): set the lower bound to the user-selected release that publishes Plan 48.0-48.3 (fabric target) before releasing this connector.
+          # This main reference assumes that Plan 48 lot A has been merged.
+          pip install "skifer-core[dialects] @ git+https://github.com/morzu117/skifer@main#subdirectory=packaging/skifer-core" \
+            "skifer @ git+https://github.com/morzu117/skifer@main#subdirectory=packaging/skifer" \
+            "pytest>=7.0" "ruff>=0.1.0"
+          pip install --no-deps -e ".[semantic,dev]"
+      - name: Lint
+        run: ruff check src/ tests/
+      - name: Test
+        run: pytest -q
