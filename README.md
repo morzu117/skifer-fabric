@@ -9,16 +9,16 @@ version ne doit être publiée sur PyPI avant le run réel vert du point 48.9.
 
 Le point 48.9 remplacera la valeur `pending` du marqueur ci-dessus par `passed` seulement après
 un run réel réussi et documenté. Le workflow PyPI refuse toute version tant que cette valeur
-n'est pas posée. Le paquet 48.4 ne contient pas encore de classe connecteur : elle arrive au
-point 48.5.
+n'est pas posée. Le point 48.5 fournit seulement l'exécution du SQL appelant et une lecture
+bornée du curseur natif ; le catalogue et la publication ne sont pas encore disponibles.
 
 ## Installation et pilotes
 
 La dépendance minimale provisoire est `skifer-core[dialects]>=4.2.0,<5` ; elle sera remplacée par
 la release choisie qui publiera la cible `fabric` et le kit des points 48.0 à 48.3. Aucun pilote
 n'est une dépendance dure. L'application crée et possède la connexion DB-API, puis l'injecte au
-futur connecteur ; le connecteur ne lira aucun secret, ne construira aucun jeton et ne fermera
-pas cette connexion.
+connecteur ; celui-ci ne lit aucun secret, ne construit aucun jeton et ne ferme jamais cette
+connexion.
 
 Le fournisseur présente le pilote recommandé `mssql-python` comme ne demandant pas de pilote
 ODBC à installer séparément. Cette annonce n'est pas vérifiée ici et des bibliothèques système
@@ -40,6 +40,44 @@ La couche sémantique complète est volontairement optionnelle :
 pip install 'skifer-fabric[semantic]'
 ```
 
+## Usage minimal
+
+L'appelant ouvre et ferme la connexion. Les arguments de connexion ci-dessous viennent de sa
+propre configuration ; aucune chaîne réelle ni aucun secret n'appartient au dépôt :
+
+```python
+import mssql_python
+
+from skifer_fabric import FabricWarehouseConnector
+
+connection = mssql_python.connect(...)  # paramètres fournis par l'application
+connector = FabricWarehouseConnector(connection, database="Warehouse", schema="dbo")
+try:
+    result = connector.execute_sql_with_metadata("SELECT TOP (10) * FROM dbo.Orders")
+    rows = connector.fetch_rows(result.dataframe, limit=10)  # ferme le curseur
+finally:
+    connection.close()  # responsabilité exclusive de l'appelant
+```
+
+Dans un environnement ODBC déjà configuré, seule l'ouverture change :
+
+```python
+import pyodbc
+
+connection = pyodbc.connect(...)  # paramètres fournis par l'application
+connector = FabricWarehouseConnector(connection, database="Warehouse")
+```
+
+`execute_sql` transmet le texte de l'appelant sans aucune modification et transfère la propriété
+du curseur rendu : l'appelant doit soit le passer à `fetch_rows`, soit le fermer lui-même. Utiliser
+une connexion par thread. Les futures requêtes internes de catalogue lieront leurs paramètres
+DB-API avec le marqueur `?`.
+
+Cette étape n'expose volontairement ni résolution de FQN/catalogue (`table_exists`, `columns`,
+`resolve_fqn`) ni publication (`create_or_replace_view`, `write_table`, `publish_schema`). Ces
+contrats arrivent respectivement aux points 48.6 et 48.7 ; les capacités d'écriture restent donc
+vides.
+
 Les bornes basses sont `mssql-python>=1.0.0` pour partir de sa première ligne stable et
 `pyodbc>=5.0.0` comme borne basse de la série 5. Les roues pour les versions récentes de Python
 arrivent dans des versions 5.x ultérieures, que le résolveur sélectionne. Leur comportement
@@ -55,9 +93,10 @@ La collation par défaut est `Latin1_General_100_BIN2_UTF8`, sensible à la cass
 insensible peut être choisie à la création de l'élément. Skifer exige et documente la casse
 exacte. Ces propriétés restent à prouver en 48.9/48.10.
 
-Ce squelette prouve déjà localement que le paquet public s'importe sans pilote DB-API installé,
-que les distributions source et wheel se construisent, et que leurs métadonnées passent
-`twine check`. Il ne prouve aucun comportement contre un endpoint Fabric.
+La suite hors ligne prouve que le paquet public et le connecteur s'importent sans pilote DB-API
+installé, que l'exécution préserve le SQL, que la lecture reste bornée et libère son curseur, et
+que les distributions source et wheel se construisent. Elle ne prouve aucun comportement contre
+un endpoint Fabric.
 
 ## Développement local contre le checkout du cœur
 

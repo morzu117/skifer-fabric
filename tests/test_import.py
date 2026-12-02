@@ -1,10 +1,10 @@
-"""The public package imports without either optional DB-API driver."""
+"""The public package and connector import without either optional DB-API driver."""
 
 import subprocess
 import sys
 
 
-def test_import_requires_neither_optional_driver_and_exposes_declared_version():
+def test_import_and_lazy_connector_require_neither_optional_driver():
     subprocess.run(
         [
             sys.executable,
@@ -25,6 +25,10 @@ sys.modules["pyodbc"] = None
 
 import skifer_fabric
 
+assert "skifer_fabric.connector" not in sys.modules
+assert "skifer_fabric.semantic" not in sys.modules
+from skifer_fabric import FabricWarehouseConnector, semantic_engine
+
 with Path("pyproject.toml").open("rb") as stream:
     declared_version = tomllib.load(stream)["project"]["version"]
 
@@ -38,7 +42,17 @@ assert not any(
     for name in sys.modules
 )
 assert not any(name.startswith("pyodbc.") for name in sys.modules)
-assert skifer_fabric.__all__ == ["__version__"]
+assert FabricWarehouseConnector.__name__ == "FabricWarehouseConnector"
+assert semantic_engine.__name__ == "semantic_engine"
+assert "skifer.semantic.semantic" not in sys.modules
+assert "FabricWarehouseConnector" in dir(skifer_fabric)
+assert skifer_fabric.__all__ == ["FabricWarehouseConnector", "__version__", "semantic_engine"]
+try:
+    skifer_fabric.unknown
+except AttributeError:
+    pass
+else:
+    raise AssertionError("Unknown export accepted")
 """,
         ],
         check=True,

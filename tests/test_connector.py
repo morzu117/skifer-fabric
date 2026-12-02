@@ -1,0 +1,319 @@
+import re
+
+import pytest
+from skifer.core.connector import ExecutionContract, ExecutionResult, RowsContract
+from skifer.core.ir import parse_to_ir
+from skifer.core.schema_loader import parse_schema
+
+from skifer_fabric import FabricWarehouseConnector
+from skifer_fabric import connector as connector_module
+from tests.fakes import Connection, Reply
+
+
+def reply(sql, **kwargs):
+    return Reply(re.escape(sql), **kwargs)
+
+
+def execute(sql, params=None):
+    return ("execute", sql, params)
+
+
+def connector(connection):
+    return FabricWarehouseConnector(connection, database="Warehouse", schema="Sales")
+
+
+def test_constructor_defaults_schema_and_borrows_connection():
+    connection = Connection()
+    instance = FabricWarehouseConnector(connection, database="Warehouse")
+
+    assert instance.connection is connection
+    assert instance.database == "Warehouse"
+    assert instance.schema == "dbo"
+    connection.assert_done([])
+
+
+@pytest.mark.parametrize("label", ["database", "schema"])
+@pytest.mark.parametrize(
+    "value",
+    ["", "   ", "a.b", "a`b", 'a"b', "a'b", "a[b", "a]b", "a\x00b"],
+)
+def test_constructor_refuses_invalid_literal_components(label, value):
+    connection = Connection()
+    kwargs = {"database": "Warehouse", "schema": "Sales", label: value}
+
+    with pytest.raises(ValueError, match=label):
+        FabricWarehouseConnector(connection, **kwargs)
+    connection.assert_done([])
+
+
+@pytest.mark.parametrize("label", ["database", "schema"])
+def test_constructor_refuses_non_text_components(label):
+    connection = Connection()
+    kwargs = {"database": "Warehouse", "schema": "Sales", label: None}
+
+    with pytest.raises(TypeError, match=label):
+        FabricWarehouseConnector(connection, **kwargs)
+    connection.assert_done([])
+
+
+def test_constructor_requires_callable_cursor():
+    class MissingCursor:
+        pass
+
+    with pytest.raises(TypeError, match=r"cursor\(\)"):
+        FabricWarehouseConnector(MissingCursor(), database="Warehouse")
+
+
+def test_contracts_metadata_native_cursor_and_read_only_capabilities():
+    connection = Connection(reply("SELECT 42", rows=[(42,)], names=("answer",)))
+    instance = connector(connection)
+
+    assert isinstance(instance, ExecutionContract)
+    assert isinstance(instance, RowsContract)
+    assert instance.capabilities.dialect == "fabric"
+    assert instance.capabilities.writes == frozenset()
+    result = instance.execute_sql_with_metadata("SELECT 42")
+    assert isinstance(result, ExecutionResult)
+    assert result.dataframe is connection.cursors[0]
+    assert result.statement_id is None
+    assert result.metadata == {"dialect": "fabric"}
+    assert not result.dataframe.closed
+    result.dataframe.close()
+    connection.assert_done([execute("SELECT 42")])
+
+
+def test_execute_sql_preserves_caller_sql_byte_for_byte_and_uses_fresh_cursors():
+    sql = "SELECT\t[Value]\r\nFROM [Sales].[Orders] -- untouched\n"
+    connection = Connection(reply(sql), reply(sql))
+    instance = connector(connection)
+
+    first = instance.execute_sql(sql)
+    second = instance.execute_sql(sql)
+    assert first is not second
+    assert connection.calls == [execute(sql), execute(sql)]
+    connection.assert_done([execute(sql), execute(sql)], returned=(first, second))
+    first.close()
+    second.close()
+    connection.assert_done([execute(sql), execute(sql)])
+
+
+def test_execution_failure_closes_cursor_and_preserves_original_exception():
+    original = RuntimeError("execute failed")
+    connection = Connection(reply("SELECT 1", error=original))
+
+    with pytest.raises(RuntimeError) as raised:
+        connector(connection).execute_sql("SELECT 1")
+    assert raised.value is original
+    assert connection.cursors[0].closed
+    connection.assert_done([execute("SELECT 1")])
+
+
+def test_execution_failure_preserved_when_close_also_fails():
+    original = RuntimeError("execute failed")
+    connection = Connection(reply("SELECT 1", error=original))
+    cursor = connection.cursor()
+    cursor.close_error = RuntimeError("close failed")
+    connection.cursors.clear()
+
+    def cursor_factory():
+        connection.cursors.append(cursor)
+        return cursor
+
+    connection.cursor = cursor_factory
+    with pytest.raises(RuntimeError) as raised:
+        connector(connection).execute_sql("SELECT 1")
+    assert raised.value is original
+    connection.assert_done([execute("SELECT 1")])
+
+
+def test_fetch_rows_is_bounded_returns_string_keyed_dicts_and_closes_cursor():
+    connection = Connection(
+        reply(
+            "SELECT rows",
+            rows=[(1, "a"), (2, "b"), (3, "c")],
+            names=("id", "label"),
+        )
+    )
+    instance = connector(connection)
+    cursor = instance.execute_sql("SELECT rows")
+
+    assert instance.fetch_rows(cursor, 2) == [
+        {"id": 1, "label": "a"},
+        {"id": 2, "label": "b"},
+    ]
+    assert cursor.fetchmany_calls == [2]
+    assert cursor.rows == [(3, "c")]
+    assert cursor.closed
+    connection.assert_done([execute("SELECT rows")])
+
+
+class IterableRow:
+    def __init__(self, *values):
+        self.values = values
+
+    def __iter__(self):
+        return iter(self.values)
+
+
+def test_fetch_rows_accepts_iterable_non_tuple_rows():
+    row = IterableRow(7, "row")
+    connection = Connection(reply("SELECT rows", rows=[row], names=("id", "kind")))
+    instance = connector(connection)
+    cursor = instance.execute_sql("SELECT rows")
+
+    assert instance.fetch_rows(cursor, 1) == [{"id": 7, "kind": "row"}]
+    connection.assert_done([execute("SELECT rows")])
+
+
+def test_fetch_rows_converts_dbapi_column_names_to_strings():
+    connection = Connection(reply("SELECT rows", rows=[("x",)], names=(123,)))
+    instance = connector(connection)
+    cursor = instance.execute_sql("SELECT rows")
+
+    assert instance.fetch_rows(cursor, 1) == [{"123": "x"}]
+    connection.assert_done([execute("SELECT rows")])
+
+
+def test_fetch_rows_zero_skips_fetchmany_and_closes_cursor():
+    connection = Connection(reply("SELECT rows", rows=[(1,)], names=("id",)))
+    instance = connector(connection)
+    cursor = instance.execute_sql("SELECT rows")
+    cursor.fetchmany_error = AssertionError("fetchmany must not be called")
+
+    assert instance.fetch_rows(cursor, 0) == []
+    assert cursor.fetchmany_calls == []
+    assert cursor.rows == [(1,)]
+    connection.assert_done([execute("SELECT rows")])
+
+
+@pytest.mark.parametrize(
+    ("limit", "error", "message"),
+    [
+        (-1, ValueError, "non-negative"),
+        (1.5, TypeError, "integer"),
+        ("1", TypeError, "integer"),
+        (True, TypeError, "integer"),
+    ],
+)
+def test_fetch_rows_refuses_invalid_limit_before_reading_and_closes(limit, error, message):
+    connection = Connection(reply("SELECT rows", rows=[(1,)], names=("id",)))
+    instance = connector(connection)
+    cursor = instance.execute_sql("SELECT rows")
+    cursor.fetchmany_error = AssertionError("fetchmany must not be called")
+
+    with pytest.raises(error, match=message):
+        instance.fetch_rows(cursor, limit)
+    assert cursor.fetchmany_calls == []
+    assert cursor.rows == [(1,)]
+    connection.assert_done([execute("SELECT rows")])
+
+
+def test_fetch_rows_refuses_duplicate_names_before_reading_and_closes():
+    connection = Connection(reply("SELECT rows", rows=[(1, 2)], names=("id", "id")))
+    instance = connector(connection)
+    cursor = instance.execute_sql("SELECT rows")
+    cursor.fetchmany_error = AssertionError("fetchmany must not be called")
+
+    with pytest.raises(ValueError, match=r"Duplicate result columns: \['id'\]"):
+        instance.fetch_rows(cursor, 1)
+    assert cursor.fetchmany_calls == []
+    assert cursor.rows == [(1, 2)]
+    connection.assert_done([execute("SELECT rows")])
+
+
+def test_fetch_rows_without_description_skips_fetchmany_and_closes():
+    connection = Connection(reply("UPDATE rows"))
+    instance = connector(connection)
+    cursor = instance.execute_sql("UPDATE rows")
+    cursor.fetchmany_error = AssertionError("fetchmany must not be called")
+
+    assert instance.fetch_rows(cursor, 10) == []
+    assert cursor.fetchmany_calls == []
+    connection.assert_done([execute("UPDATE rows")])
+
+
+def test_fetch_rows_propagates_fetchmany_error_and_closes():
+    connection = Connection(reply("SELECT rows", names=("id",)))
+    instance = connector(connection)
+    cursor = instance.execute_sql("SELECT rows")
+    read_error = RuntimeError("read failed")
+    cursor.fetchmany_error = read_error
+
+    with pytest.raises(RuntimeError) as raised:
+        instance.fetch_rows(cursor, 1)
+    assert raised.value is read_error
+    connection.assert_done([execute("SELECT rows")])
+
+
+def test_fetch_rows_propagates_close_error_without_read_error():
+    connection = Connection(reply("SELECT rows", names=("id",)))
+    instance = connector(connection)
+    cursor = instance.execute_sql("SELECT rows")
+    close_error = RuntimeError("close failed")
+    cursor.close_error = close_error
+
+    with pytest.raises(RuntimeError) as raised:
+        instance.fetch_rows(cursor, 1)
+    assert raised.value is close_error
+    connection.assert_done([execute("SELECT rows")])
+
+
+def test_fetch_rows_preserves_read_error_when_close_also_fails():
+    connection = Connection(reply("SELECT rows", names=("id",)))
+    instance = connector(connection)
+    cursor = instance.execute_sql("SELECT rows")
+    read_error = RuntimeError("read failed")
+    cursor.fetchmany_error = read_error
+    cursor.close_error = RuntimeError("close failed")
+
+    with pytest.raises(RuntimeError) as raised:
+        instance.fetch_rows(cursor, 1)
+    assert raised.value is read_error
+    connection.assert_done([execute("SELECT rows")])
+
+
+def test_capability_and_report_delegate_only_to_shared_read_orchestration(monkeypatch):
+    connection = Connection()
+    instance = connector(connection)
+    parsed = object()
+    status = object()
+    calls = []
+
+    monkeypatch.setattr(
+        connector_module,
+        "capability",
+        lambda target, key: calls.append(("capability", target, key)) or status,
+    )
+    monkeypatch.setattr(
+        connector_module.pipeline,
+        "report",
+        lambda value, backend: calls.append(("report", value, backend)) or {"shared": True},
+    )
+
+    assert instance.capability("op:upper") is status
+    assert instance.report(parsed) == {"shared": True}
+    assert calls == [
+        ("capability", "fabric", "op:upper"),
+        ("report", parsed, instance),
+    ]
+    for deferred in ("compile", "execute_schema", "publish_schema", "resolve_fqn"):
+        assert not hasattr(instance, deferred)
+    connection.assert_done([])
+
+
+def test_report_refuses_split_without_creating_a_cursor():
+    parsed = parse_to_ir(
+        parse_schema(
+            """
+            tables: [{name: Orders, alias: ord}]
+            select_final: [[sku, prefix, ["split:-,0"]]]
+            """
+        )
+    )
+    connection = Connection()
+
+    status = connector(connection).report(parsed)["op:split"]
+    assert status.kind == "refused"
+    assert status.reason
+    assert connection.cursors == []
+    connection.assert_done([])
