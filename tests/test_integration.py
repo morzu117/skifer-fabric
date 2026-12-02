@@ -15,7 +15,9 @@ from __future__ import annotations
 import json
 import os
 import threading
-from contextlib import closing, suppress
+import warnings
+from contextlib import closing
+from datetime import datetime, timedelta, timezone
 from decimal import Decimal
 from pathlib import Path
 from uuid import uuid4
@@ -34,49 +36,34 @@ GOLDEN = json.loads((FIXTURES / "fabric_sql.json").read_text(encoding="utf-8"))
 REFERENCE = json.loads((FIXTURES / "parity_reference.json").read_text(encoding="utf-8"))
 
 
-def _configured() -> bool:
-    if not os.environ.get("SKIFER_FABRIC_DATABASE"):
-        return False
-    if os.environ.get("SKIFER_FABRIC_CONNECTION_STRING"):
-        return True
-    return all(
-        os.environ.get(name)
-        for name in (
-            "SKIFER_FABRIC_SERVER",
-            "SKIFER_FABRIC_USER",
-            "SKIFER_FABRIC_PASSWORD",
+INTEGRATION_ENABLED = os.environ.get("SKIFER_FABRIC_INTEGRATION") == "1"
+if INTEGRATION_ENABLED:
+    missing_configuration = [
+        name
+        for name in ("SKIFER_FABRIC_DATABASE", "SKIFER_FABRIC_CONNECTION_STRING")
+        if not os.environ.get(name)
+    ]
+    if missing_configuration:
+        pytest.fail(
+            "SKIFER_FABRIC_INTEGRATION=1 requires environment variables: "
+            + ", ".join(missing_configuration),
+            pytrace=False,
         )
-    )
-
 
 pytestmark = pytest.mark.skipif(
-    os.environ.get("SKIFER_FABRIC_INTEGRATION") != "1" or not _configured(),
-    reason=(
-        "Real Fabric integration is opt-in and requires a database plus either "
-        "SKIFER_FABRIC_CONNECTION_STRING or server/user/password variables"
-    ),
+    not INTEGRATION_ENABLED,
+    reason="Real Fabric integration requires SKIFER_FABRIC_INTEGRATION=1",
 )
 
 
-def _connection_string() -> str:
-    supplied = os.environ.get("SKIFER_FABRIC_CONNECTION_STRING")
-    if supplied:
-        return supplied
-    values = {
-        "Server": os.environ["SKIFER_FABRIC_SERVER"],
-        "Database": os.environ["SKIFER_FABRIC_DATABASE"],
-        "User Id": os.environ["SKIFER_FABRIC_USER"],
-        "Password": os.environ["SKIFER_FABRIC_PASSWORD"],
-        "Encrypt": "yes",
-        "TrustServerCertificate": "no",
-    }
-    return ";".join(f"{key}={{{value.replace('}', '}}')}}}" for key, value in values.items())
-
-
-def _connect():
+def _connect(*, autocommit=True):
     import mssql_python
 
-    return mssql_python.connect(_connection_string(), autocommit=True)
+    # Keep the environment-provided secret out of a named local so --showlocals
+    # cannot retain it after the driver call.
+    return mssql_python.connect(
+        os.environ["SKIFER_FABRIC_CONNECTION_STRING"], autocommit=autocommit
+    )
 
 
 def _quote(name: str) -> str:
@@ -104,22 +91,92 @@ def _fetch(connection, sql: str, params=None):
         return [tuple(row) for row in cursor.fetchall()]
 
 
-def _drop_schema_contents(connection, database: str, schema: str) -> None:
-    rows = _fetch(
-        connection,
-        f"SELECT [TABLE_NAME], [TABLE_TYPE] FROM {_quote(database)}.INFORMATION_SCHEMA.TABLES "
-        "WHERE [TABLE_CATALOG] = ? AND [TABLE_SCHEMA] = ?",
-        (database, schema),
-    )
+def _rollback_if_open(connection) -> list[tuple[str, BaseException]]:
+    errors = []
+    try:
+        depth = _fetch(connection, "SELECT @@TRANCOUNT")[0][0]
+        if depth > 0:
+            _execute(connection, "ROLLBACK TRANSACTION")
+    except BaseException as error:  # noqa: BLE001 - teardown aggregates every failure
+        errors.append(("ROLLBACK TRANSACTION", error))
+    return errors
+
+
+def _drop_schema_contents(connection, database: str, schema: str):
+    errors: list[tuple[str, BaseException]] = []
+    try:
+        rows = _fetch(
+            connection,
+            f"SELECT [TABLE_NAME], [TABLE_TYPE] FROM "
+            f"{_quote(database)}.INFORMATION_SCHEMA.TABLES "
+            "WHERE [TABLE_CATALOG] = ? AND [TABLE_SCHEMA] = ?",
+            (database, schema),
+        )
+    except BaseException as error:  # noqa: BLE001 - still attempt DROP SCHEMA
+        rows = []
+        errors.append(("list schema contents", error))
     for name, table_type in rows:
         object_type = "VIEW" if table_type == "VIEW" else "TABLE"
-        _execute(connection, f"DROP {object_type} {_quote(schema)}.{_quote(name)}")
+        try:
+            _execute(connection, f"DROP {object_type} {_quote(schema)}.{_quote(name)}")
+        except BaseException as error:  # noqa: BLE001 - attempt every remaining DROP
+            errors.append((f"DROP {object_type} {name}", error))
+    try:
+        _execute(connection, f"DROP SCHEMA {_quote(schema)}")
+    except BaseException as error:  # noqa: BLE001 - report with earlier DROP failures
+        errors.append(("DROP SCHEMA", error))
+    return errors
 
 
-@pytest.fixture(scope="module")
+def _fail_cleanup(errors: list[tuple[str, BaseException]]) -> None:
+    if errors:
+        summary = "; ".join(
+            f"{operation}: {type(error).__name__}" for operation, error in errors
+        )
+        pytest.fail(f"Fabric integration cleanup failures: {summary}", pytrace=False)
+
+
+def _schema_name() -> str:
+    stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+    return f"skifer_it_{stamp}_{uuid4().hex}"
+
+
+@pytest.fixture(scope="session", autouse=True)
+def sweep_stale_schemas():
+    connection = _connect()
+    errors: list[tuple[str, BaseException]] = []
+    cutoff = datetime.now(timezone.utc) - timedelta(hours=24)
+    try:
+        schemas = _fetch(
+            connection,
+            f"SELECT [SCHEMA_NAME] FROM {_quote(os.environ['SKIFER_FABRIC_DATABASE'])}."
+            "INFORMATION_SCHEMA.SCHEMATA WHERE [SCHEMA_NAME] LIKE 'skifer_it[_]%'",
+        )
+        for (schema,) in schemas:
+            try:
+                created = datetime.strptime(
+                    schema.removeprefix("skifer_it_").split("_", 1)[0],
+                    "%Y%m%dT%H%M%SZ",
+                ).replace(tzinfo=timezone.utc)
+            except (AttributeError, ValueError):
+                continue
+            if created < cutoff:
+                errors.extend(
+                    _drop_schema_contents(
+                        connection, os.environ["SKIFER_FABRIC_DATABASE"], schema
+                    )
+                )
+    finally:
+        errors.extend(_rollback_if_open(connection))
+        connection.close()
+    _fail_cleanup(errors)
+    yield
+
+
+@pytest.fixture
 def warehouse():
     database = os.environ["SKIFER_FABRIC_DATABASE"]
-    schema = f"skifer_it_{uuid4().hex}"
+    schema = _schema_name()
     connection = _connect()
     connector = FabricWarehouseConnector(connection, database=database, schema=schema)
     created = False
@@ -128,14 +185,11 @@ def warehouse():
         created = True
         yield connector
     finally:
+        errors = _rollback_if_open(connection)
         if created:
-            with suppress(Exception):
-                _execute(connection, "ROLLBACK TRANSACTION")
-            try:
-                _drop_schema_contents(connection, database, schema)
-            finally:
-                _execute(connection, f"DROP SCHEMA {_quote(schema)}")
+            errors.extend(_drop_schema_contents(connection, database, schema))
         connection.close()
+        _fail_cleanup(errors)
 
 
 class TestRealFabricConformanceH3H6H11(ConnectorConformance):
@@ -171,8 +225,17 @@ def test_h1_ctas_accepts_a_leading_with_clause(warehouse):
     ]
 
 
-def test_h2_drop_and_sp_rename_are_atomic_for_a_concurrent_reader(warehouse):
-    """H2: a reader never observes the DROP/sp_rename interval of overwrite."""
+def test_h2_drop_and_sp_rename_are_atomic_for_a_concurrent_reader(
+    warehouse, record_property
+):
+    """H2: classify a submitted read while DROP/rename is uncommitted.
+
+    The writer pauses at COMMIT only after both DROP and ``sp_rename`` ran.  It
+    waits until the reader has submitted ``execute`` and then gives that call a
+    bounded interval to finish.  An old snapshot, a read blocked until commit,
+    or a non-absence error are observations; only a missing-table result refutes
+    H2.
+    """
     name = f"H2Atomic_{uuid4().hex}"
     warehouse.write_table(name, "SELECT 1 AS [id]", "overwrite")
     writer_connection = _connect()
@@ -180,18 +243,26 @@ def test_h2_drop_and_sp_rename_are_atomic_for_a_concurrent_reader(warehouse):
     writer = FabricWarehouseConnector(
         writer_connection, database=warehouse.database, schema=warehouse.schema
     )
-    dropped = threading.Event()
-    reader_started = threading.Event()
+    switch_complete = threading.Event()
+    reader_submitted = threading.Event()
+    reader_finished = threading.Event()
+    commit_complete = threading.Event()
     writer_errors = []
     reader_errors = []
     observed = []
+    completed_before_commit = []
     original_execute = writer._execute_internal
 
     def coordinated_execute(sql):
+        if sql == "COMMIT TRANSACTION":
+            assert reader_submitted.wait(timeout=10), "reader did not submit its query"
+            completed_before_commit.append(reader_finished.wait(timeout=1))
+            original_execute(sql)
+            commit_complete.set()
+            return
         original_execute(sql)
-        if sql.startswith("DROP TABLE "):
-            dropped.set()
-            assert reader_started.wait(timeout=10), "concurrent reader did not start"
+        if sql.startswith("EXEC sp_rename "):
+            switch_complete.set()
 
     writer._execute_internal = coordinated_execute
 
@@ -202,55 +273,115 @@ def test_h2_drop_and_sp_rename_are_atomic_for_a_concurrent_reader(warehouse):
             writer_errors.append(error)
 
     def read_during_switch():
-        assert dropped.wait(timeout=10), "writer did not reach DROP TABLE"
-        reader_started.set()
+        assert switch_complete.wait(timeout=10), "writer did not finish DROP + sp_rename"
+        cursor = reader_connection.cursor()
         try:
-            observed.extend(_fetch(reader_connection, f"SELECT [id] FROM {_fqn(writer, name)}"))
+            reader_submitted.set()
+            cursor.execute(f"SELECT [id] FROM {_fqn(writer, name)}")
+            observed.extend(tuple(row) for row in cursor.fetchall())
         except Exception as error:  # noqa: BLE001 - the hypothesis is precisely no error
             reader_errors.append(error)
+        finally:
+            reader_finished.set()
+            cursor.close()
 
     writer_thread = threading.Thread(target=overwrite)
     reader_thread = threading.Thread(target=read_during_switch)
+    cleanup_errors = []
     try:
         writer_thread.start()
         reader_thread.start()
         writer_thread.join(timeout=30)
         reader_thread.join(timeout=30)
         assert not writer_thread.is_alive() and not reader_thread.is_alive()
-        assert not writer_errors and not reader_errors
-        assert observed in ([(1,)], [(2,)])
+        assert not writer_errors
+        assert completed_before_commit
+
+        if reader_errors:
+            message = str(reader_errors[0]).lower()
+            missing_markers = ("invalid object", "does not exist", "not found", "no such table")
+            outcome = (
+                "table_absent"
+                if any(marker in message for marker in missing_markers)
+                else f"reader_error:{type(reader_errors[0]).__name__}"
+            )
+        elif completed_before_commit[0]:
+            outcome = "old_snapshot" if observed == [(1,)] else f"precommit_rows:{observed!r}"
+        else:
+            assert commit_complete.is_set()
+            outcome = "blocked_until_commit"
+
+        record_property("h2_observation", outcome)
+        warnings.warn(f"H2 observation: {outcome}", RuntimeWarning, stacklevel=1)
+        assert outcome != "table_absent", "H2 refuted: reader observed an absent table"
     finally:
+        cleanup_errors.extend(_rollback_if_open(writer_connection))
+        cleanup_errors.extend(_rollback_if_open(reader_connection))
         writer_connection.close()
         reader_connection.close()
+        _fail_cleanup(cleanup_errors)
 
 
-def test_h3_trancount_detects_and_preserves_a_caller_transaction(warehouse):
-    """H3: @@TRANCOUNT through mssql-python detects caller work before mutation."""
+def test_h3_autocommit_false_is_refused_before_any_mutation_or_begin(warehouse):
+    """H3: the connector rejects autocommit=False without issuing BEGIN or DDL."""
     name = f"H3Marker_{uuid4().hex}"
-    warehouse.write_table(name, "SELECT 1 AS [id]", "overwrite")
-    table = _fqn(warehouse, name)
-    _execute(warehouse.connection, "BEGIN TRANSACTION")
+    connection = _connect(autocommit=False)
+    connector = FabricWarehouseConnector(
+        connection, database=warehouse.database, schema=warehouse.schema
+    )
+    internal_sql = []
+    original_execute = connector._execute_internal
+
+    def observed_execute(sql):
+        internal_sql.append(sql)
+        return original_execute(sql)
+
+    connector._execute_internal = observed_execute
     try:
-        _execute(warehouse.connection, f"INSERT INTO {table} VALUES (2)")
-        with pytest.raises(ValueError, match="Active transaction"):
-            warehouse.write_table(name, "SELECT 3 AS [id]", "overwrite")
-        assert _fetch(warehouse.connection, "SELECT @@TRANCOUNT") == [(1,)]
+        with pytest.raises(ValueError, match=r"autocommit=True"):
+            connector.write_table(name, "SELECT 3 AS [id]", "overwrite")
+        assert internal_sql == []
+        assert not connector.table_exists(name)
     finally:
-        _execute(warehouse.connection, "ROLLBACK TRANSACTION")
-    assert _fetch(warehouse.connection, f"SELECT [id] FROM {table}") == [(1,)]
+        cleanup_errors = _rollback_if_open(connection)
+        connection.close()
+        _fail_cleanup(cleanup_errors)
 
 
 def test_h4_try_cast_varchar_max_persists_through_ctas(warehouse):
-    """H4: TRY_CAST(... AS VARCHAR(MAX)) is legal in a persisted Warehouse table."""
+    """H4: compiled VARCHAR(MAX) preserves its facet and more than 8000 characters."""
     name = f"H4VarcharMax_{uuid4().hex}"
-    warehouse.write_table(
-        name,
-        "SELECT TRY_CAST(42 AS VARCHAR(MAX)) AS [text_value]",
-        "overwrite",
+    source_name = f"H4Source_{uuid4().hex}"
+    source = _fqn(warehouse, source_name)
+    long_text = "7" * 9001
+    _execute(
+        warehouse.connection,
+        f"CREATE TABLE {source} ([order_id] VARCHAR(MAX), [amount] FLOAT)",
     )
+    _execute(
+        warehouse.connection,
+        f"INSERT INTO {source} ([order_id], [amount]) VALUES (?, ?)",
+        (long_text, 1.5),
+    )
+    bounded = next(case for case in GOLDEN["cases"] if case["id"] == "bounded_casts")
+    schema = yaml.safe_load(bounded["yaml"])
+    schema["tables"][0]["name"] = f"{warehouse.schema}.{source_name}"
+    compiled = warehouse.compile(parse_to_ir(parse_schema(yaml.safe_dump(schema))))
+
+    warehouse.write_table(name, compiled, "overwrite")
+
     assert _fetch(
-        warehouse.connection, f"SELECT [text_value] FROM {_fqn(warehouse, name)}"
-    ) == [("42",)]
+        warehouse.connection,
+        f"SELECT [text] FROM {_fqn(warehouse, name)}",
+    ) == [(long_text,)]
+    assert _fetch(
+        warehouse.connection,
+        f"SELECT [CHARACTER_MAXIMUM_LENGTH] FROM "
+        f"{_quote(warehouse.database)}.INFORMATION_SCHEMA.COLUMNS "
+        "WHERE [TABLE_CATALOG] = ? AND [TABLE_SCHEMA] = ? "
+        "AND [TABLE_NAME] = ? AND [COLUMN_NAME] = ?",
+        (warehouse.database, warehouse.schema, name, "text"),
+    ) == [(-1,)]
 
 
 def _fabric_type(duckdb_type: str) -> str:
@@ -267,7 +398,7 @@ def _decode(value):
     return value
 
 
-@pytest.fixture(scope="module")
+@pytest.fixture
 def parity_runtime(warehouse):
     physical = {name: f"parity_{uuid4().hex}_{name}" for name in REFERENCE["dataset"]}
     for name, dataset in REFERENCE["dataset"].items():
@@ -298,7 +429,12 @@ def parity_runtime(warehouse):
 def test_h5_non_refused_case_matches_unmodified_spark_reference(
     warehouse, parity_runtime, case
 ):
-    """H5: compare semantics via skifer.testing.normalize, never a Fabric adjustment."""
+    """H5: compare semantics via normalize, never a Fabric adjustment.
+
+    The executed SQL intentionally differs from the frozen golden only in table
+    names: each logical fixture is rebound to this test's unique physical schema
+    so parallel or interrupted real runs cannot share state.
+    """
     source = next(
         (reference for reference in REFERENCE["cases"] if reference["id"] == case["id"]),
         None,
@@ -339,24 +475,67 @@ def test_h6_information_schema_is_immediately_visible(warehouse):
     ]
 
 
-def test_h10_mssql_python_allows_two_active_cursors_on_one_connection(warehouse):
-    """H10: mssql-python permits a second execute while the first result is unconsumed."""
-    first = warehouse.execute_sql("SELECT 1 AS [first_value]")
+def test_h10_records_two_active_cursor_behaviour(warehouse, record_property):
+    """H10: observe, without presuming, whether a second execute is accepted or busy."""
+    large_result = """
+        WITH [digits] AS (
+            SELECT [value] FROM (VALUES (0),(1),(2),(3),(4),(5),(6),(7),(8),(9)) AS d([value])
+        )
+        SELECT TOP (50000) ROW_NUMBER() OVER (ORDER BY (SELECT NULL)) AS [row_number]
+        FROM [digits] AS a
+        CROSS JOIN [digits] AS b
+        CROSS JOIN [digits] AS c
+        CROSS JOIN [digits] AS d
+        CROSS JOIN [digits] AS e
+    """
+    first = warehouse.execute_sql(large_result)
     try:
-        second = warehouse.execute_sql("SELECT 2 AS [second_value]")
+        assert first.fetchone() is not None
         try:
-            assert second.fetchall() == [(2,)]
-            assert first.fetchall() == [(1,)]
-        finally:
-            second.close()
+            second = warehouse.execute_sql("SELECT 2 AS [second_value]")
+        except Exception as error:
+            message = str(error).lower()
+            busy_markers = ("busy", "pending results", "unconsumed", "another command")
+            if not any(marker in message for marker in busy_markers):
+                raise
+            outcome = "busy"
+        else:
+            try:
+                assert [tuple(row) for row in second.fetchall()] == [(2,)]
+                outcome = "accepted"
+            finally:
+                second.close()
     finally:
         first.close()
+    record_property("h10_observation", outcome)
+    warnings.warn(f"H10 observation: {outcome}", RuntimeWarning, stacklevel=1)
+    assert outcome in {"accepted", "busy"}
 
 
 def test_h11_ctas_drop_and_sp_rename_run_in_an_explicit_transaction(warehouse):
-    """H11: existing-target overwrite accepts CTAS, DROP and sp_rename in one transaction."""
+    """H11: DROP sees depth one; a post-DROP failure rolls back without loss."""
     name = f"H11Transactional_{uuid4().hex}"
     warehouse.write_table(name, "SELECT 1 AS [id]", "overwrite")
+    observed_depth = []
+    original_execute = warehouse._execute_internal
+
+    def fail_after_drop(sql):
+        if sql.startswith("DROP TABLE "):
+            observed_depth.extend(row[0] for row in _fetch(warehouse.connection, "SELECT @@TRANCOUNT"))
+        if sql.startswith("EXEC sp_rename "):
+            raise RuntimeError("injected failure after DROP")
+        return original_execute(sql)
+
+    warehouse._execute_internal = fail_after_drop
+    with pytest.raises(RuntimeError, match="injected failure after DROP"):
+        warehouse.write_table(name, "SELECT 2 AS [id]", "overwrite")
+
+    assert observed_depth == [1]
+    assert _fetch(warehouse.connection, f"SELECT [id] FROM {_fqn(warehouse, name)}") == [
+        (1,)
+    ]
+
+    warehouse._execute_internal = original_execute
     warehouse.write_table(name, "SELECT 2 AS [id]", "overwrite")
     assert _fetch(warehouse.connection, f"SELECT [id] FROM {_fqn(warehouse, name)}") == [
         (2,)

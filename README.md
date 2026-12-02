@@ -18,13 +18,15 @@ Le kit commun `ConnectorConformance` passe contre un émulateur à état. SQLite
 les mutations et les rollbacks ; `sqlglot` translate le T-SQL ordinaire, et une couche explicite
 émule `@@TRANCOUNT`, `DB_NAME()`, `sp_rename`, `CREATE OR ALTER VIEW` et
 `INFORMATION_SCHEMA`. Chaque contrôle vérifie que tous les curseurs internes du connecteur sont
-fermés. Les 24 cas de parité du cœur sont aussi figés à l'octet : 20 rendus Fabric et quatre
-refus explicites.
+fermés. Les cas de parité du cœur sont aussi figés à l'octet, qu'ils produisent un rendu Fabric
+ou un refus explicite relié à la matrice de capacités ou à une garde nommée.
 
 **Cela ne prouve rien sur Microsoft Fabric.** L'émulateur ne reproduit ni le parseur du
 Warehouse, ni ses types, son catalogue, ses verrous, ses transactions distribuées, ni le
-comportement de `mssql-python`. Les goldens prouvent seulement la stabilité et la reparsabilité
-du compilateur. Seule la suite opt-in de 48.9 peut transformer une capacité en `Supported`.
+comportement de `mssql-python`. Les goldens prouvent seulement la stabilité du compilateur. Leur
+reparse par `sqlglot` est une vérification circulaire pour le T-SQL puisque le même parseur produit
+et relit sa sortie ; elle ne prouve ni que le Warehouse accepte le SQL, ni sa sémantique. Seule la
+suite opt-in de 48.9 peut transformer une capacité en `Supported`.
 
 ## Installation et pilotes
 
@@ -33,6 +35,9 @@ la release choisie qui publiera la cible `fabric` et le kit des points 48.0 à 4
 n'est une dépendance dure. L'application crée et possède la connexion DB-API, puis l'injecte au
 connecteur ; celui-ci ne lit aucun secret, ne construit aucun jeton et ne ferme jamais cette
 connexion.
+
+Fabric Warehouse accepte uniquement l'authentification Microsoft Entra. Le connecteur reçoit une
+connexion déjà ouverte : il n'accepte ni ne construit un mode utilisateur/mot de passe SQL.
 
 Le fournisseur présente le pilote recommandé `mssql-python` comme ne demandant pas de pilote
 ODBC à installer séparément. Cette annonce n'est pas vérifiée ici et des bibliothèques système
@@ -224,18 +229,26 @@ garde de publication PyPI exige leur retrait du manifeste avant toute release de
 
 ## Run réel écrit pour 48.9
 
-La suite `tests/test_integration.py` n'importe le pilote qu'après activation et crée un schéma
-jetable `skifer_it_<uuid>`, vidé puis supprimé en `finally`. Installer le pilote recommandé :
+La suite `tests/test_integration.py` n'importe le pilote qu'après activation et crée pour chaque
+contrôle un schéma jetable `skifer_it_<horodatage>_<uuid>`, vidé puis supprimé en `finally`.
+Installer le pilote recommandé :
 
 ```bash
 pip install 'skifer-fabric[mssql]'
 ```
 
-Deux modes de configuration sont acceptés, sans aucune valeur enregistrée dans le dépôt :
+Le run accepte uniquement une chaîne de connexion fournie par l'environnement, plus le nom exact
+de la base. Cet exemple est entièrement fictif et utilise un principal de service Microsoft Entra :
 
-- chaîne complète : `SKIFER_FABRIC_CONNECTION_STRING` et `SKIFER_FABRIC_DATABASE` ;
-- paramètres : `SKIFER_FABRIC_SERVER`, `SKIFER_FABRIC_DATABASE`,
-  `SKIFER_FABRIC_USER`, `SKIFER_FABRIC_PASSWORD`.
+```bash
+export SKIFER_FABRIC_DATABASE='ExampleWarehouse'
+export SKIFER_FABRIC_CONNECTION_STRING='Server=tcp:example.datawarehouse.fabric.microsoft.com,1433;Database=ExampleWarehouse;Authentication=ActiveDirectoryServicePrincipal;User Id=00000000-0000-0000-0000-000000000000;Password=EXAMPLE_ONLY_NOT_A_SECRET;Encrypt=yes;TrustServerCertificate=no'
+```
+
+Selon le pilote et l'identité d'exécution, `Authentication=ActiveDirectoryDefault` ou un jeton
+d'accès Microsoft Entra fourni au pilote conviennent aussi. La suite ne copie jamais la chaîne
+dans ses messages d'erreur et ne la conserve pas dans une variable locale au-delà de l'appel de
+connexion.
 
 Lancer explicitement :
 
@@ -243,30 +256,36 @@ Lancer explicitement :
 SKIFER_FABRIC_INTEGRATION=1 .venv/bin/pytest -q tests/test_integration.py
 ```
 
-Sans le drapeau ou une variable requise, les 60 contrôles se collectent et se sautent. La parité
-utilise la fixture Spark copiée de `skifer-duckdb` (23 cas, SHA-256
-`72e5a80ded41ff4cc1ce8387e19fa6c9737da20b941624c021e3514e73e6fcdd`) et exactement
-`skifer.testing.normalize`. Le vingt-quatrième cas du cœur,
-`decimal_text_on_non_integer_columns`, est bien paramétré mais fait échouer le run réel tant
-qu'une nouvelle référence Spark ne lui fournit pas de lignes : il n'est ni omis ni comparé par
-une règle assouplie. Tout autre écart doit devenir une ligne `Conditional` ou `Refused` motivée
-dans le cœur, jamais une adaptation de la comparaison.
+Sans le drapeau, les contrôles se collectent et se sautent. Avec le drapeau, toute configuration
+incomplète fait échouer la collecte au lieu de produire un saut silencieux. Chaque contrôle ouvre
+sa propre connexion et son propre schéma horodaté `skifer_it_*`. Le teardown annule toute
+transaction encore ouverte, tente chaque `DROP` en agrégeant les erreurs, puis tente le
+`DROP SCHEMA`. Au démarrage, un balayage supprime les schémas horodatés abandonnés depuis plus de
+24 heures.
+
+La parité utilise exactement `skifer.testing.normalize`. Le SHA-256
+`72e5a80ded41ff4cc1ce8387e19fa6c9737da20b941624c021e3514e73e6fcdd` est une garde d'intégrité
+des octets copiés de la fixture Spark ; il ne prouve pas à lui seul leur provenance. Le cas
+`decimal_text_on_non_integer_columns` reste paramétré mais fait échouer le run réel tant qu'une
+nouvelle référence Spark ne lui fournit pas de lignes : il n'est ni omis ni comparé par une règle
+assouplie. Tout autre écart doit devenir une ligne `Conditional` ou `Refused` motivée dans le
+cœur, jamais une adaptation de la comparaison.
 
 ## Hypothèses ouvertes avant les runs réels
 
 | Hypothèse | Scénario qui doit la lever |
 | --- | --- |
 | H1 — CTAS avec `WITH` | `test_h1_ctas_accepts_a_leading_with_clause` (48.9) |
-| H2 — atomicité `DROP` + `sp_rename` pour un lecteur concurrent | `test_h2_drop_and_sp_rename_are_atomic_for_a_concurrent_reader` (48.9) |
-| H3 — `@@TRANCOUNT` via le pilote | kit réel complet et `test_h3_trancount_detects_and_preserves_a_caller_transaction` (48.9) |
+| H2 — atomicité `DROP` + `sp_rename` pour un lecteur concurrent | `test_h2_drop_and_sp_rename_are_atomic_for_a_concurrent_reader` soumet la lecture avant COMMIT et rapporte blocage, ancien instantané ou erreur (48.9) |
+| H3 — garde transactionnelle via le pilote | kit réel complet et `test_h3_autocommit_false_is_refused_before_any_mutation_or_begin` (48.9) |
 | H4 — `TRY_CAST(... AS VARCHAR(MAX))` persisté | `test_h4_try_cast_varchar_max_persists_through_ctas` (48.9) |
 | H5 — divergences de sens du Plan 48 §2.1 | `test_h5_non_refused_case_matches_unmodified_spark_reference` (48.9) |
 | H6 — visibilité immédiate `INFORMATION_SCHEMA` | kit réel complet et `test_h6_information_schema_is_immediately_visible` (48.9) |
 | H7 — vue du SQL endpoint après resynchronisation | scénario SQL analytics endpoint à écrire/exécuter en 48.10 ; hors Warehouse 48.9 |
 | H8 — `SHALLOW CLONE` sur le runtime Delta | sonde Lakehouse Spark 48.11 ; hors de ce connecteur Warehouse |
 | H9 — FQN trois parties dans un notebook | sonde Lakehouse Spark 48.11 ; hors de ce connecteur Warehouse |
-| H10 — curseurs multiples par connexion | `test_h10_mssql_python_allows_two_active_cursors_on_one_connection` (48.9) |
-| H11 — CTAS/`sp_rename` en transaction explicite | kit réel complet et `test_h11_ctas_drop_and_sp_rename_run_in_an_explicit_transaction` (48.9) |
+| H10 — curseurs multiples par connexion | `test_h10_records_two_active_cursor_behaviour` rapporte `accepted` ou `busy` après un seul `fetchone` sur un résultat volumineux (48.9) |
+| H11 — CTAS/`sp_rename` en transaction explicite | kit réel complet ; profondeur lue au DROP et échec injecté après DROP avec rollback sans perte (48.9) |
 
 ## Matrice de capacités Fabric
 
