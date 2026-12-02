@@ -7,7 +7,7 @@ from skifer.core.schema_loader import parse_schema
 
 from skifer_fabric import FabricWarehouseConnector
 from skifer_fabric import connector as connector_module
-from tests.fakes import Connection, Reply
+from tests.fakes import Connection, ProgrammingError, Reply, Row
 
 
 def reply(sql, **kwargs):
@@ -20,6 +20,14 @@ def execute(sql, params=None):
 
 def connector(connection):
     return FabricWarehouseConnector(connection, database="Warehouse", schema="Sales")
+
+
+def test_programmed_cursor_rejects_double_close_like_dbapi_driver():
+    cursor = Connection().cursor()
+
+    cursor.close()
+    with pytest.raises(ProgrammingError):
+        cursor.close()
 
 
 def test_constructor_defaults_schema_and_borrows_connection():
@@ -88,6 +96,7 @@ def test_execute_sql_preserves_caller_sql_byte_for_byte_and_uses_fresh_cursors()
     instance = connector(connection)
 
     first = instance.execute_sql(sql)
+    # The programmed fake permits two live results; real drivers may reject this without MARS.
     second = instance.execute_sql(sql)
     assert first is not second
     assert connection.calls == [execute(sql), execute(sql)]
@@ -126,6 +135,25 @@ def test_execution_failure_preserved_when_close_also_fails():
     connection.assert_done([execute("SELECT 1")])
 
 
+def test_execution_failure_is_replaced_by_baseexception_from_close():
+    original = RuntimeError("execute failed")
+    close_error = KeyboardInterrupt("close interrupted")
+    connection = Connection(reply("SELECT 1", error=original))
+    cursor = connection.cursor()
+    cursor.close_error = close_error
+    connection.cursors.clear()
+
+    def cursor_factory():
+        connection.cursors.append(cursor)
+        return cursor
+
+    connection.cursor = cursor_factory
+    with pytest.raises(KeyboardInterrupt) as raised:
+        connector(connection).execute_sql("SELECT 1")
+    assert raised.value is close_error
+    connection.assert_done([execute("SELECT 1")])
+
+
 def test_fetch_rows_is_bounded_returns_string_keyed_dicts_and_closes_cursor():
     connection = Connection(
         reply(
@@ -147,21 +175,30 @@ def test_fetch_rows_is_bounded_returns_string_keyed_dicts_and_closes_cursor():
     connection.assert_done([execute("SELECT rows")])
 
 
-class IterableRow:
-    def __init__(self, *values):
-        self.values = values
-
-    def __iter__(self):
-        return iter(self.values)
-
-
 def test_fetch_rows_accepts_iterable_non_tuple_rows():
-    row = IterableRow(7, "row")
-    connection = Connection(reply("SELECT rows", rows=[row], names=("id", "kind")))
+    rows = [Row(7, "driver row"), (8, "tuple")]
+    connection = Connection(reply("SELECT rows", rows=rows, names=("id", "kind")))
     instance = connector(connection)
     cursor = instance.execute_sql("SELECT rows")
 
-    assert instance.fetch_rows(cursor, 1) == [{"id": 7, "kind": "row"}]
+    assert instance.fetch_rows(cursor, 2) == [
+        {"id": 7, "kind": "driver row"},
+        {"id": 8, "kind": "tuple"},
+    ]
+    connection.assert_done([execute("SELECT rows")])
+
+
+def test_fetch_rows_truncates_driver_result_that_exceeds_limit():
+    connection = Connection(
+        reply("SELECT rows", rows=[(1,), (2,), (3,), (4,), (5,)], names=("id",))
+    )
+    instance = connector(connection)
+    cursor = instance.execute_sql("SELECT rows")
+    cursor.fetchmany_extra_rows = 2
+
+    assert instance.fetch_rows(cursor, 2) == [{"id": 1}, {"id": 2}]
+    assert cursor.fetchmany_calls == [2]
+    assert cursor.rows == [(5,)]
     connection.assert_done([execute("SELECT rows")])
 
 
@@ -269,6 +306,20 @@ def test_fetch_rows_preserves_read_error_when_close_also_fails():
     with pytest.raises(RuntimeError) as raised:
         instance.fetch_rows(cursor, 1)
     assert raised.value is read_error
+    connection.assert_done([execute("SELECT rows")])
+
+
+def test_fetch_rows_read_error_is_replaced_by_baseexception_from_close():
+    connection = Connection(reply("SELECT rows", names=("id",)))
+    instance = connector(connection)
+    cursor = instance.execute_sql("SELECT rows")
+    cursor.fetchmany_error = RuntimeError("read failed")
+    close_error = KeyboardInterrupt("close interrupted")
+    cursor.close_error = close_error
+
+    with pytest.raises(KeyboardInterrupt) as raised:
+        instance.fetch_rows(cursor, 1)
+    assert raised.value is close_error
     connection.assert_done([execute("SELECT rows")])
 
 

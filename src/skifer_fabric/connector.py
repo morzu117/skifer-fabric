@@ -20,8 +20,9 @@ class FabricWarehouseConnector:
     """Borrow an open connection; never configure or close it.
 
     Native result cursors are transferred to the caller; cursors consumed or used
-    internally by the connector are closed. Use one connection per thread. DB-API
-    statements emitted by later catalog features use ``?`` bound parameters.
+    internally by the connector are closed. Keep at most one unconsumed result per
+    connection: without MARS, an ODBC driver may reject another execute until the
+    transferred cursor is consumed or closed. Use one connection per thread.
     """
 
     # Writes stay disabled until Plan 48.7 implements and verifies publication.
@@ -40,7 +41,7 @@ class FabricWarehouseConnector:
         try:
             cursor.execute(sql)
         except BaseException:
-            with suppress(BaseException):
+            with suppress(Exception):
                 cursor.close()
             raise
         return cursor
@@ -69,17 +70,15 @@ class FabricWarehouseConnector:
                 raise ValueError(f"Duplicate result columns: {duplicates}; use unique aliases")
             if limit == 0:
                 return []
-            return [
-                dict(zip(columns, row, strict=True))
-                for row in result.fetchmany(limit)
-            ]
+            rows = result.fetchmany(limit)[:limit]
+            return [dict(zip(columns, row, strict=True)) for row in rows]
         except BaseException as exc:
             read_error = exc
             raise
         finally:
             try:
                 result.close()
-            except BaseException:
+            except Exception:
                 if read_error is None:
                     raise
 

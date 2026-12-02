@@ -1,4 +1,4 @@
-"""Strict programmed DB-API cursors: unexpected calls fail, no SQL is evaluated."""
+"""Programmed DB-API cursors: unexpected calls fail, no SQL is evaluated."""
 
 import re
 from dataclasses import dataclass, field
@@ -10,6 +10,20 @@ class Reply:
     rows: list = field(default_factory=list)
     names: tuple | None = None
     error: BaseException | None = None
+
+
+class ProgrammingError(Exception):
+    """Fake counterpart of a driver's error for operations on closed cursors."""
+
+
+class Row:
+    """Iterable, non-tuple row similar to rows returned by DB-API drivers."""
+
+    def __init__(self, *values):
+        self.values = values
+
+    def __iter__(self):
+        return iter(self.values)
 
 
 class Connection:
@@ -36,6 +50,7 @@ class Connection:
         assert not self.closed
         assert all(cursor in self.cursors for cursor in returned)
         assert all(cursor.closed or cursor in returned for cursor in self.cursors)
+        assert all(cursor.close_calls <= 1 for cursor in self.cursors)
 
 
 class Cursor:
@@ -46,6 +61,8 @@ class Cursor:
         self.rows = []
         self.fetchmany_calls = []
         self.fetchmany_error = None
+        self.fetchmany_extra_rows = 0
+        self.close_calls = 0
         self.close_error = None
 
     def execute(self, sql, params=None):
@@ -78,11 +95,15 @@ class Cursor:
         self.connection.events.append(("fetchmany", limit, self))
         if self.fetchmany_error is not None:
             raise self.fetchmany_error
-        rows, self.rows = self.rows[:limit], self.rows[limit:]
+        count = limit + self.fetchmany_extra_rows
+        rows, self.rows = self.rows[:count], self.rows[count:]
         return rows
 
     def close(self):
+        self.close_calls += 1
         self.connection.events.append(("close", self))
+        if self.closed:
+            raise ProgrammingError("Attempt to close an already closed cursor")
         self.closed = True
         if self.close_error is not None:
             raise self.close_error

@@ -40,6 +40,11 @@ La couche sémantique complète est volontairement optionnelle :
 pip install 'skifer-fabric[semantic]'
 ```
 
+Les bornes basses sont `mssql-python>=1.0.0` pour partir de sa première ligne stable et
+`pyodbc>=5.0.0` comme borne basse de la série 5. Les roues pour les versions récentes de Python
+arrivent dans des versions 5.x ultérieures, que le résolveur sélectionne. Leur comportement
+contre Fabric n'est pas prouvé par ce squelette.
+
 ## Usage minimal
 
 L'appelant ouvre et ferme la connexion. Les arguments de connexion ci-dessous viennent de sa
@@ -68,20 +73,23 @@ connection = pyodbc.connect(...)  # paramètres fournis par l'application
 connector = FabricWarehouseConnector(connection, database="Warehouse")
 ```
 
+`pyodbc.connect` utilise `autocommit=False` par défaut. Le comportement transactionnel des
+écritures n'est pas encore fixé : il le sera au point 48.7.
+
 `execute_sql` transmet le texte de l'appelant sans aucune modification et transfère la propriété
 du curseur rendu : l'appelant doit soit le passer à `fetch_rows`, soit le fermer lui-même. Utiliser
-une connexion par thread. Les futures requêtes internes de catalogue lieront leurs paramètres
-DB-API avec le marqueur `?`.
+une connexion par thread et n'y conserver qu'un résultat non consommé à la fois. Sans MARS,
+pyodbc/ODBC peut refuser un second `execute` avec « connection is busy with results for another
+command » tant que le curseur transféré n'est pas lu ou fermé. Ce comportement n'a pas été vérifié
+contre Fabric.
+
+`database` et `schema` acceptent chacun un seul composant, sans point ni caractère de citation.
+Cette validation refuse donc aussi certains identifiants T-SQL légitimes.
 
 Cette étape n'expose volontairement ni résolution de FQN/catalogue (`table_exists`, `columns`,
 `resolve_fqn`) ni publication (`create_or_replace_view`, `write_table`, `publish_schema`). Ces
 contrats arrivent respectivement aux points 48.6 et 48.7 ; les capacités d'écriture restent donc
 vides.
-
-Les bornes basses sont `mssql-python>=1.0.0` pour partir de sa première ligne stable et
-`pyodbc>=5.0.0` comme borne basse de la série 5. Les roues pour les versions récentes de Python
-arrivent dans des versions 5.x ultérieures, que le résolveur sélectionne. Leur comportement
-contre Fabric n'est pas prouvé par ce squelette.
 
 ## Cible et règles de nommage
 
@@ -128,5 +136,7 @@ garde de publication PyPI exige leur retrait du manifeste avant toute release de
 - H5 — Les divergences de sens relevées par le Plan 48 se manifestent comme prévu sur Fabric.
 - H6 — `INFORMATION_SCHEMA` reflète sans délai un objet créé dans la même session.
 - H7 — Une vue créée sur le SQL analytics endpoint survit à la resynchronisation des métadonnées.
+- H10 — Plusieurs curseurs actifs par connexion avec `mssql-python`/`pyodbc` ; hypothèse levée par
+  le run réel du point 48.9.
 
 MIT — voir [LICENSE](LICENSE).

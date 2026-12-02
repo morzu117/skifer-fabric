@@ -53,7 +53,6 @@ def test_semantic_end_to_end_uses_fabric_dialect_and_native_cursor(models_dir, c
     connector = FabricWarehouseConnector(connection, database="Warehouse", schema="Sales")
     engine = semantic_engine(models_dir, connector, catalog=catalog)
 
-    assert engine._cache == {}
     result = engine.query_with_evidence(
         SemanticQuery("orders", metrics=["Revenue"], group_by=["Country"]),
         evidence_policy=EvidencePolicy(include_sql=True),

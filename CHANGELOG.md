@@ -7,8 +7,10 @@ All notable changes to this project are documented here. The format follows
 
 ### Added
 - Plan 48.5: borrowed-connection Fabric execution, native cursor ownership transfer, bounded row
-  reads, lazy semantic runtime construction, and strict offline DB-API contract tests. Catalog and
-  publication remain deferred, and no real Fabric Warehouse execution has occurred.
+  reads hardened against driver over-return, lazy semantic runtime construction, and programmed
+  offline DB-API contract tests with driver-like cursor release failures. The one-live-result
+  connection constraint is documented. Catalog and publication remain deferred, and no real
+  Fabric Warehouse execution has occurred.
 - Plan 48.4: repository skeleton, setuptools packaging, optional DB-API driver extras,
   import-boundary tests, CI and token-based PyPI/TestPyPI workflows. No real Fabric Warehouse
   execution has occurred and no Fabric capability is Supported.
