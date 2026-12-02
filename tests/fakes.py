@@ -27,12 +27,13 @@ class Row:
 
 
 class Connection:
-    def __init__(self, *replies):
+    def __init__(self, *replies, autocommit=True):
         self.replies = list(replies)
         self.calls = []
         self.events = []
         self.cursors = []
         self.closed = False
+        self.autocommit = autocommit
 
     def cursor(self):
         cursor = Cursor(self)
@@ -88,6 +89,13 @@ class Cursor:
         self.connection.events.append(("fetchall", self))
         rows, self.rows = self.rows, []
         return rows
+
+    def fetchone(self):
+        assert not self.closed
+        self.connection.events.append(("fetchone", self))
+        if not self.rows:
+            return None
+        return self.rows.pop(0)
 
     def fetchmany(self, limit):
         assert not self.closed

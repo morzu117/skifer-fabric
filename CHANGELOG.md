@@ -6,6 +6,11 @@ All notable changes to this project are documented here. The format follows
 ## [Unreleased]
 
 ### Added
+- Plan 48.7: byte-preserving tree-validated view and table publication, current-database scope,
+  required autocommit and caller-transaction refusal, same-schema transit CTAS, transactional
+  overwrite/append switching, exact append name and `DATA_TYPE` checks, best-effort cleanup,
+  shared pipeline publication delegation, and programmed failure-path tests. Fabric CTAS and
+  transaction atomicity remain unproved until the real Warehouse run.
 - Plan 48.6: literal one-to-three-part name resolution, parameterized Fabric
   `INFORMATION_SCHEMA` reads with an exact Python-side case check, shared pipeline compile and
   execution delegation, and offline tests for validation, cursor ownership and failure cleanup.

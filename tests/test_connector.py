@@ -6,6 +6,7 @@ from skifer.core.connector import (
     ColumnInfo,
     ExecutionContract,
     ExecutionResult,
+    PublicationContract,
     RowsContract,
 )
 from skifer.core.ir import parse_to_ir
@@ -103,15 +104,19 @@ def test_constructor_requires_callable_cursor():
         FabricWarehouseConnector(MissingCursor(), database="Warehouse")
 
 
-def test_contracts_metadata_native_cursor_and_read_only_capabilities():
+def test_contracts_metadata_native_cursor_and_publication_capabilities():
     connection = Connection(reply("SELECT 42", rows=[(42,)], names=("answer",)))
     instance = connector(connection)
 
     assert isinstance(instance, ExecutionContract)
     assert isinstance(instance, RowsContract)
     assert isinstance(instance, CatalogContract)
+    assert isinstance(instance, PublicationContract)
     assert instance.capabilities.dialect == "fabric"
-    assert instance.capabilities.writes == frozenset()
+    assert instance.capabilities.writes == frozenset({"overwrite", "append"})
+    assert instance.append_checks_types is True
+    assert instance.supports_caller_transactions is True
+    assert instance.joins_caller_transaction is False
     result = instance.execute_sql_with_metadata("SELECT 42")
     assert isinstance(result, ExecutionResult)
     assert result.dataframe is connection.cursors[0]
@@ -590,7 +595,7 @@ def test_compile_and_execute_schema_refuse_unsafe_yaml_before_sql(body, method):
     connection.assert_done([])
 
 
-def test_capability_and_pipeline_methods_delegate_to_shared_read_orchestration(monkeypatch):
+def test_capability_and_pipeline_methods_delegate_to_shared_orchestration(monkeypatch):
     connection = Connection()
     instance = connector(connection)
     parsed = object()
@@ -618,19 +623,26 @@ def test_capability_and_pipeline_methods_delegate_to_shared_read_orchestration(m
         "execute",
         lambda value, backend: calls.append(("execute", value, backend)) or result,
     )
+    monkeypatch.setattr(
+        connector_module.pipeline,
+        "publish",
+        lambda value, backend, fqn, mode: calls.append(
+            ("publish", value, backend, fqn, mode)
+        ),
+    )
 
     assert instance.capability("op:upper") is status
     assert instance.report(parsed) == {"shared": True}
     assert instance.compile(parsed) == "SELECT shared"
     assert instance.execute_schema(parsed) is result
+    assert instance.publish_schema(parsed, "Result", "overwrite") is None
     assert calls == [
         ("capability", "fabric", "op:upper"),
         ("report", parsed, instance),
         ("compile", parsed, instance),
         ("execute", parsed, instance),
+        ("publish", parsed, instance, "Result", "overwrite"),
     ]
-    for deferred in ("publish_schema", "create_or_replace_view", "write_table"):
-        assert not hasattr(instance, deferred)
     connection.assert_done([])
 
 

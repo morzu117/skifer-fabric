@@ -9,8 +9,8 @@ version ne doit être publiée sur PyPI avant le run réel vert du point 48.9.
 
 Le point 48.9 remplacera la valeur `pending` du marqueur ci-dessus par `passed` seulement après
 un run réel réussi et documenté. Le workflow PyPI refuse toute version tant que cette valeur
-n'est pas posée. Les points 48.5 et 48.6 fournissent l'exécution du SQL appelant, une lecture
-bornée du curseur natif et la lecture du catalogue. La publication n'est pas encore disponible.
+n'est pas posée. Les points 48.5 à 48.7 fournissent l'exécution du SQL appelant, une lecture
+bornée du curseur natif, le catalogue et la publication hors ligne sur faux curseur.
 
 ## Installation et pilotes
 
@@ -55,7 +55,7 @@ import mssql_python
 
 from skifer_fabric import FabricWarehouseConnector
 
-connection = mssql_python.connect(...)  # paramètres fournis par l'application
+connection = mssql_python.connect(..., autocommit=True)  # ou réglage équivalent du pilote
 connector = FabricWarehouseConnector(connection, database="Warehouse", schema="dbo")
 try:
     result = connector.execute_sql_with_metadata("SELECT TOP (10) * FROM dbo.Orders")
@@ -69,12 +69,12 @@ Dans un environnement ODBC déjà configuré, seule l'ouverture change :
 ```python
 import pyodbc
 
-connection = pyodbc.connect(...)  # paramètres fournis par l'application
+connection = pyodbc.connect(..., autocommit=True)  # paramètres fournis par l'application
 connector = FabricWarehouseConnector(connection, database="Warehouse")
 ```
 
-`pyodbc.connect` utilise `autocommit=False` par défaut. Le comportement transactionnel des
-écritures n'est pas encore fixé : il le sera au point 48.7.
+`pyodbc.connect` utilise `autocommit=False` par défaut. La publication exige explicitement
+`connection.autocommit is True` ; un attribut absent, `False` ou seulement truthy est refusé.
 
 `execute_sql` transmet le texte de l'appelant sans aucune modification et transfère la propriété
 du curseur rendu : l'appelant doit soit le passer à `fetch_rows`, soit le fermer lui-même. Utiliser
@@ -86,8 +86,51 @@ contre Fabric.
 `database` et `schema` acceptent chacun un seul composant, sans point ni caractère de citation.
 Cette validation refuse donc aussi certains identifiants T-SQL légitimes.
 
-La publication (`create_or_replace_view`, `write_table`, `publish_schema`) reste différée au
-point 48.7 et les capacités d'écriture restent vides.
+## Publication
+
+Le connecteur déclare `overwrite` et `append`. `create_or_replace_view` émet une seule instruction
+`CREATE OR ALTER VIEW`. `write_table` matérialise d'abord le `SELECT` dans une table de transit du
+même schéma avec `CREATE TABLE … AS`, puis :
+
+- `overwrite` renomme directement le transit si la cible est absente ; si elle existe, elle doit
+  être une `BASE TABLE` exacte et la bascule `DROP TABLE` + `sp_rename` se fait entre des
+  instructions `BEGIN TRANSACTION` et `COMMIT TRANSACTION` du connecteur (D6) ;
+- `append` exige une `BASE TABLE` existante, compare exactement les noms et les valeurs
+  `INFORMATION_SCHEMA.COLUMNS.DATA_TYPE`, puis exécute l'`INSERT` et le `COMMIT` dans une
+  transaction explicite du connecteur.
+
+Les instructions transactionnelles sont séparées afin de rendre chaque échec observable et de
+pouvoir lancer un `ROLLBACK TRANSACTION` précis. Le transit porte un suffixe hexadécimal aléatoire,
+reste dans la limite T-SQL de 128 caractères, est refusé s'il existe déjà et fait l'objet d'un
+`DROP TABLE IF EXISTS` en meilleur effort après tout CTAS tenté. Une erreur de rollback ou de
+nettoyage ne masque jamais l'erreur de publication.
+
+Le SQL de l'appelant est validé par l'arbre `sqlglot` comme une unique requête en lecture seule,
+puis émis sans aucune réécriture, y compris ses espaces et commentaires. Le transit est nécessaire
+car T-SQL ne permet pas d'envelopper sans réécriture une requête commençant par une CTE dans la
+table dérivée d'un `INSERT`. H1 — l'acceptation d'un `WITH` en tête du SELECT d'un CTAS Fabric —
+reste à prouver par le run réel.
+
+La publication est limitée à la base configurée : après résolution, la première partie du FQN
+doit être exactement `database`. Les DDL utilisent seulement `[schema].[objet]`, puisque
+`CREATE VIEW` ne prend pas de nom de base et que `sp_rename` agit dans la base courante.
+
+Conformément à D7, `supports_caller_transactions=True` et
+`joins_caller_transaction=False`. Avant toute mutation, la connexion doit être en autocommit et
+`SELECT @@TRANCOUNT` doit rendre zéro. Le connecteur ne rejoint donc jamais et ne commit jamais
+une transaction de l'appelant. H3 — la suffisance de `@@TRANCOUNT` à travers les deux pilotes —
+reste non prouvée.
+
+`append_checks_types=True` signifie une égalité exacte de la chaîne `DATA_TYPE`. Ce contrôle
+détecte par exemple `bigint` contre `int`, mais pas une différence de longueur entre deux
+`varchar(n)` : le catalogue actuellement exposé par `ColumnInfo.type` ne transporte que
+`DATA_TYPE`, pas `CHARACTER_MAXIMUM_LENGTH`. C'est une limite déclarée, à mesurer avant de
+renforcer le contrat.
+
+La suite hors ligne vérifie les séquences et le nettoyage, mais ne prouve pas encore H2 —
+l'atomicité de `DROP TABLE` + `sp_rename` pour un lecteur concurrent — ni H4 — la persistance de
+certains rendus comme `TRY_CAST(… AS VARCHAR(MAX))`. Si H2 échoue au point 48.9, D6 impose de
+refuser `overwrite` plutôt que de publier non atomiquement.
 
 ## Cible et règles de nommage
 
@@ -100,9 +143,9 @@ insensible peut être choisie à la création de l'élément. Skifer exige et do
 exacte. Ces propriétés restent à prouver en 48.9/48.10.
 
 La suite hors ligne prouve que le paquet public et le connecteur s'importent sans pilote DB-API
-installé, que l'exécution préserve le SQL, que la lecture reste bornée et libère son curseur, et
-que les distributions source et wheel se construisent. Elle ne prouve aucun comportement contre
-un endpoint Fabric.
+installé, que l'exécution et la publication préservent le SQL, que la lecture reste bornée et
+libère son curseur, que tous les curseurs internes sont fermés, et que les distributions source
+et wheel se construisent. Elle ne prouve aucun comportement contre un endpoint Fabric.
 
 Au point 48.6, elle couvre aussi la résolution des noms, le filtrage exact du catalogue et le
 refus des charges d'injection avant tout appel SQL.
