@@ -6,6 +6,10 @@ All notable changes to this project are documented here. The format follows
 ## [Unreleased]
 
 ### Added
+- Plan 48.6: literal one-to-three-part name resolution, parameterized Fabric
+  `INFORMATION_SCHEMA` reads with an exact Python-side case check, shared pipeline compile and
+  execution delegation, and offline tests for validation, cursor ownership and failure cleanup.
+  Writes remain disabled and cross-database catalog access has not been run against Fabric.
 - Plan 48.5: borrowed-connection Fabric execution, native cursor ownership transfer, bounded row
   reads hardened against driver over-return, lazy semantic runtime construction, and programmed
   offline DB-API contract tests with driver-like cursor release failures. The one-live-result

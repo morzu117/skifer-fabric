@@ -1,13 +1,40 @@
 import re
 
 import pytest
-from skifer.core.connector import ExecutionContract, ExecutionResult, RowsContract
+from skifer.core.connector import (
+    CatalogContract,
+    ColumnInfo,
+    ExecutionContract,
+    ExecutionResult,
+    RowsContract,
+)
 from skifer.core.ir import parse_to_ir
 from skifer.core.schema_loader import parse_schema
+from skifer.core.sql_compiler import SqlCompilationError
 
 from skifer_fabric import FabricWarehouseConnector
 from skifer_fabric import connector as connector_module
 from tests.fakes import Connection, ProgrammingError, Reply, Row
+
+PARAMS = ("Warehouse", "Sales", "Orders")
+PREDICATE = (
+    "WHERE [TABLE_CATALOG] = ? AND [TABLE_SCHEMA] = ? AND [TABLE_NAME] = ?"
+)
+TABLES = (
+    "SELECT [TABLE_CATALOG], [TABLE_SCHEMA], [TABLE_NAME] "
+    "FROM [Warehouse].INFORMATION_SCHEMA.TABLES " + PREDICATE
+)
+COLUMNS = (
+    "SELECT [TABLE_CATALOG], [TABLE_SCHEMA], [TABLE_NAME], "
+    "[COLUMN_NAME], [DATA_TYPE], [IS_NULLABLE] "
+    "FROM [Warehouse].INFORMATION_SCHEMA.COLUMNS "
+    + PREDICATE
+    + " ORDER BY [ORDINAL_POSITION]"
+)
+COMPILED = (
+    "WITH [Ord] AS (SELECT * FROM [Warehouse].[Sales].[Orders]) "
+    "SELECT UPPER([country]) AS [Country] FROM [Ord]"
+)
 
 
 def reply(sql, **kwargs):
@@ -20,6 +47,10 @@ def execute(sql, params=None):
 
 def connector(connection):
     return FabricWarehouseConnector(connection, database="Warehouse", schema="Sales")
+
+
+def parsed_schema(body):
+    return parse_to_ir(parse_schema(body))
 
 
 def test_programmed_cursor_rejects_double_close_like_dbapi_driver():
@@ -78,6 +109,7 @@ def test_contracts_metadata_native_cursor_and_read_only_capabilities():
 
     assert isinstance(instance, ExecutionContract)
     assert isinstance(instance, RowsContract)
+    assert isinstance(instance, CatalogContract)
     assert instance.capabilities.dialect == "fabric"
     assert instance.capabilities.writes == frozenset()
     result = instance.execute_sql_with_metadata("SELECT 42")
@@ -323,11 +355,214 @@ def test_fetch_rows_read_error_is_replaced_by_baseexception_from_close():
     connection.assert_done([execute("SELECT rows")])
 
 
-def test_capability_and_report_delegate_only_to_shared_read_orchestration(monkeypatch):
+@pytest.mark.parametrize(
+    ("name", "expected"),
+    [
+        ("Orders", "Warehouse.Sales.Orders"),
+        ("Other.Orders", "Warehouse.Other.Orders"),
+        ("Lakehouse.Other.Orders", "Lakehouse.Other.Orders"),
+        ("MiXeD", "Warehouse.Sales.MiXeD"),
+    ],
+)
+def test_resolve_fqn_preserves_case_and_resolves_one_to_three_parts(name, expected):
+    connection = Connection()
+
+    assert connector(connection).resolve_fqn(name) == expected
+    assert connection.cursors == []
+    connection.assert_done([])
+
+
+@pytest.mark.parametrize(
+    "name",
+    [
+        "",
+        "   ",
+        "a..b",
+        ".a",
+        "a.",
+        "a. .b",
+        "a.b.c.d",
+        "a\x00b",
+        "`a",
+        'a"',
+        "a'",
+        "a[",
+        "a]",
+    ],
+)
+def test_resolve_fqn_refuses_invalid_or_quoted_names_before_sql(name):
+    connection = Connection()
+
+    with pytest.raises(ValueError):
+        connector(connection).resolve_fqn(name)
+    assert connection.cursors == []
+    connection.assert_done([])
+
+
+@pytest.mark.parametrize("name", [None, 1, ["Orders"]])
+def test_resolve_fqn_refuses_non_text_names_before_sql(name):
+    connection = Connection()
+
+    with pytest.raises(TypeError):
+        connector(connection).resolve_fqn(name)
+    assert connection.cursors == []
+    connection.assert_done([])
+
+
+def test_table_exists_uses_bound_parameters_and_checks_all_names_exactly():
+    connection = Connection(
+        reply(TABLES, rows=[PARAMS]),
+        reply(TABLES),
+        reply(TABLES, rows=[("warehouse", "Sales", "Orders")]),
+    )
+    instance = connector(connection)
+
+    assert instance.table_exists("Orders")
+    assert not instance.table_exists("Missing")
+    assert not instance.table_exists("Orders")
+    assert connection.calls == [
+        execute(TABLES, PARAMS),
+        execute(TABLES, ("Warehouse", "Sales", "Missing")),
+        execute(TABLES, PARAMS),
+    ]
+    connection.assert_done(connection.calls)
+
+
+def test_catalog_uses_the_resolved_first_part_as_the_database():
+    sql = TABLES.replace("[Warehouse]", "[Lakehouse]")
+    params = ("Lakehouse", "Other", "Orders")
+    connection = Connection(reply(sql, rows=[params]))
+
+    assert connector(connection).table_exists("Lakehouse.Other.Orders")
+    connection.assert_done([execute(sql, params)])
+
+
+def test_columns_uses_bound_parameters_preserves_order_types_and_nullability():
+    rows = [
+        (*PARAMS, "Id", "bigint", "NO"),
+        (*PARAMS, "Label", "varchar", "YES"),
+        (*PARAMS, "Mystery", "decimal", "UNKNOWN"),
+    ]
+    connection = Connection(reply(COLUMNS, rows=rows))
+
+    assert connector(connection).columns("Orders") == [
+        ColumnInfo("Id", "bigint", False),
+        ColumnInfo("Label", "varchar", True),
+        ColumnInfo("Mystery", "decimal", False),
+    ]
+    connection.assert_done([execute(COLUMNS, PARAMS)])
+
+
+@pytest.mark.parametrize(
+    "rows",
+    [
+        [],
+        [("warehouse", "Sales", "Orders", "Id", "bigint", "NO")],
+        [("Warehouse", "sales", "Orders", "Id", "bigint", "NO")],
+        [("Warehouse", "Sales", "orders", "Id", "bigint", "NO")],
+    ],
+)
+def test_columns_raises_lookup_error_when_absent_or_catalog_case_differs(rows):
+    connection = Connection(reply(COLUMNS, rows=rows))
+
+    with pytest.raises(LookupError, match="Warehouse.Sales.Orders"):
+        connector(connection).columns("Orders")
+    connection.assert_done([execute(COLUMNS, PARAMS)])
+
+
+@pytest.mark.parametrize("payload", ["Orders' OR 1=1", "Orders] WHERE 1=1"])
+@pytest.mark.parametrize("method", ["table_exists", "columns"])
+def test_catalog_injection_payload_never_reaches_a_cursor(payload, method):
+    connection = Connection()
+
+    with pytest.raises(ValueError, match="unquoted relation name"):
+        getattr(connector(connection), method)(payload)
+    assert connection.cursors == []
+    connection.assert_done([])
+
+
+@pytest.mark.parametrize(
+    ("method", "sql"),
+    [("table_exists", TABLES), ("columns", COLUMNS)],
+)
+def test_catalog_driver_error_is_preserved_and_internal_cursor_is_closed(method, sql):
+    original = RuntimeError("catalog failed")
+    connection = Connection(reply(sql, error=original))
+
+    with pytest.raises(RuntimeError) as raised:
+        getattr(connector(connection), method)("Orders")
+    assert raised.value is original
+    assert connection.cursors[0].closed
+    connection.assert_done([execute(sql, PARAMS)])
+
+
+def test_catalog_driver_error_is_preserved_when_close_also_fails():
+    original = RuntimeError("catalog failed")
+    connection = Connection(reply(TABLES, error=original))
+    cursor = connection.cursor()
+    cursor.close_error = RuntimeError("close failed")
+    connection.cursors.clear()
+
+    def cursor_factory():
+        connection.cursors.append(cursor)
+        return cursor
+
+    connection.cursor = cursor_factory
+    with pytest.raises(RuntimeError) as raised:
+        connector(connection).table_exists("Orders")
+    assert raised.value is original
+    assert cursor.closed
+    connection.assert_done([execute(TABLES, PARAMS)])
+
+
+def test_compile_and_execute_schema_use_resolved_bracketed_fqns_and_transfer_cursor():
+    parsed = parsed_schema(
+        """
+        tables: [{name: Orders, alias: Ord}]
+        select_final: [[country, Country, [upper]]]
+        """
+    )
+    connection = Connection(reply(COMPILED, rows=[("FR",)], names=("Country",)))
+    instance = connector(connection)
+
+    assert instance.compile(parsed) == COMPILED
+    result = instance.execute_schema(parsed)
+    assert result.dataframe.fetchall() == [("FR",)]
+    assert not result.dataframe.closed
+    connection.assert_done([execute(COMPILED)], returned=(result.dataframe,))
+    result.dataframe.close()
+    connection.assert_done([execute(COMPILED)])
+
+
+@pytest.mark.parametrize(
+    "body",
+    [
+        """
+        tables: [{name: Orders, alias: Ord}]
+        select_final: [[sku, prefix, ["split:-,0"]]]
+        """,
+        """
+        tables: [{name: Orders, alias: Ord, filter: ["sku:contains:[x]"]}]
+        select_final: [[sku, sku]]
+        """,
+    ],
+)
+@pytest.mark.parametrize("method", ["compile", "execute_schema"])
+def test_compile_and_execute_schema_refuse_unsafe_yaml_before_sql(body, method):
+    connection = Connection()
+
+    with pytest.raises(SqlCompilationError):
+        getattr(connector(connection), method)(parsed_schema(body))
+    assert connection.cursors == []
+    connection.assert_done([])
+
+
+def test_capability_and_pipeline_methods_delegate_to_shared_read_orchestration(monkeypatch):
     connection = Connection()
     instance = connector(connection)
     parsed = object()
     status = object()
+    result = object()
     calls = []
 
     monkeypatch.setattr(
@@ -340,14 +575,28 @@ def test_capability_and_report_delegate_only_to_shared_read_orchestration(monkey
         "report",
         lambda value, backend: calls.append(("report", value, backend)) or {"shared": True},
     )
+    monkeypatch.setattr(
+        connector_module.pipeline,
+        "compile",
+        lambda value, backend: calls.append(("compile", value, backend)) or "SELECT shared",
+    )
+    monkeypatch.setattr(
+        connector_module.pipeline,
+        "execute",
+        lambda value, backend: calls.append(("execute", value, backend)) or result,
+    )
 
     assert instance.capability("op:upper") is status
     assert instance.report(parsed) == {"shared": True}
+    assert instance.compile(parsed) == "SELECT shared"
+    assert instance.execute_schema(parsed) is result
     assert calls == [
         ("capability", "fabric", "op:upper"),
         ("report", parsed, instance),
+        ("compile", parsed, instance),
+        ("execute", parsed, instance),
     ]
-    for deferred in ("compile", "execute_schema", "publish_schema", "resolve_fqn"):
+    for deferred in ("publish_schema", "create_or_replace_view", "write_table"):
         assert not hasattr(instance, deferred)
     connection.assert_done([])
 

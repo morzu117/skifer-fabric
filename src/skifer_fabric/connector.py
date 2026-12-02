@@ -1,11 +1,22 @@
-"""An injected DB-API connection implementing Skifer's execution contracts."""
+"""An injected DB-API connection implementing Skifer's read contracts."""
 
-from contextlib import suppress
+from contextlib import closing, suppress
 from typing import Any
 
 from skifer.core import pipeline
 from skifer.core.capability_matrix import capability
-from skifer.core.connector import ConnectorCapabilities, ExecutionResult
+from skifer.core.connector import ColumnInfo, ConnectorCapabilities, ExecutionResult
+
+
+def _parts(name: str) -> list[str]:
+    if not isinstance(name, str):
+        raise TypeError("Expected a relation name as text")
+    if any(char in name for char in "`\"'[]"):
+        raise ValueError(f"Expected an unquoted relation name: {name!r}")
+    parts = name.split(".")
+    if not 1 <= len(parts) <= 3 or any(not part.strip() or "\x00" in part for part in parts):
+        raise ValueError(f"Expected one to three non-empty name parts: {name!r}")
+    return parts
 
 
 def _literal_component(label: str, value: str) -> str:
@@ -82,8 +93,74 @@ class FabricWarehouseConnector:
                 if read_error is None:
                     raise
 
+    def resolve_fqn(self, name: str) -> str:
+        """Resolve one to three literal name components without changing their case."""
+        parts = _parts(name)
+        if len(parts) == 1:
+            parts = [self.database, self.schema, *parts]
+        elif len(parts) == 2:
+            parts = [self.database, *parts]
+        return ".".join(parts)
+
+    def _catalog(self, fqn: str, view: str, projection: str, suffix: str = ""):
+        parts = _parts(self.resolve_fqn(fqn))
+        sql = (
+            f"SELECT {projection} FROM [{parts[0]}].INFORMATION_SCHEMA.{view} "
+            "WHERE [TABLE_CATALOG] = ? AND [TABLE_SCHEMA] = ? AND [TABLE_NAME] = ?"
+            + suffix
+        )
+        cursor = self.connection.cursor()
+        operation_error = None
+        try:
+            with closing(cursor):
+                try:
+                    cursor.execute(sql, tuple(parts))
+                    rows = cursor.fetchall()
+                except BaseException as exc:
+                    operation_error = exc
+                    raise
+        except BaseException:
+            if operation_error is not None:
+                raise operation_error from None
+            raise
+        return parts, rows
+
+    def table_exists(self, fqn: str) -> bool:
+        """Return whether the catalog contains the exact resolved relation name."""
+        projection = "[TABLE_CATALOG], [TABLE_SCHEMA], [TABLE_NAME]"
+        parts, rows = self._catalog(fqn, "TABLES", projection)
+        expected = tuple(parts)
+        return any(tuple(row[:3]) == expected for row in rows)
+
+    def columns(self, fqn: str) -> list[ColumnInfo]:
+        """Return columns for the exact resolved relation, in catalog ordinal order."""
+        projection = (
+            "[TABLE_CATALOG], [TABLE_SCHEMA], [TABLE_NAME], "
+            "[COLUMN_NAME], [DATA_TYPE], [IS_NULLABLE]"
+        )
+        parts, rows = self._catalog(
+            fqn,
+            "COLUMNS",
+            projection,
+            " ORDER BY [ORDINAL_POSITION]",
+        )
+        expected = tuple(parts)
+        exact_rows = [row for row in rows if tuple(row[:3]) == expected]
+        if not exact_rows:
+            raise LookupError(f"Relation {'.'.join(parts)!r} does not exist")
+        return [
+            ColumnInfo(name, data_type, nullable == "YES")
+            for _, _, _, name, data_type, nullable in exact_rows
+        ]
+
     def capability(self, key):
         return capability("fabric", key)
 
     def report(self, parsed):
         return pipeline.report(parsed, self)
+
+    def compile(self, parsed) -> str:
+        return pipeline.compile(parsed, self)
+
+    def execute_schema(self, parsed) -> ExecutionResult:
+        return pipeline.execute(parsed, self)

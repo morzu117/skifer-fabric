@@ -9,8 +9,8 @@ version ne doit être publiée sur PyPI avant le run réel vert du point 48.9.
 
 Le point 48.9 remplacera la valeur `pending` du marqueur ci-dessus par `passed` seulement après
 un run réel réussi et documenté. Le workflow PyPI refuse toute version tant que cette valeur
-n'est pas posée. Le point 48.5 fournit seulement l'exécution du SQL appelant et une lecture
-bornée du curseur natif ; le catalogue et la publication ne sont pas encore disponibles.
+n'est pas posée. Les points 48.5 et 48.6 fournissent l'exécution du SQL appelant, une lecture
+bornée du curseur natif et la lecture du catalogue. La publication n'est pas encore disponible.
 
 ## Installation et pilotes
 
@@ -86,10 +86,8 @@ contre Fabric.
 `database` et `schema` acceptent chacun un seul composant, sans point ni caractère de citation.
 Cette validation refuse donc aussi certains identifiants T-SQL légitimes.
 
-Cette étape n'expose volontairement ni résolution de FQN/catalogue (`table_exists`, `columns`,
-`resolve_fqn`) ni publication (`create_or_replace_view`, `write_table`, `publish_schema`). Ces
-contrats arrivent respectivement aux points 48.6 et 48.7 ; les capacités d'écriture restent donc
-vides.
+La publication (`create_or_replace_view`, `write_table`, `publish_schema`) reste différée au
+point 48.7 et les capacités d'écriture restent vides.
 
 ## Cible et règles de nommage
 
@@ -100,6 +98,25 @@ lecture seule au point 48.10 ; cette capacité n'est pas encore implémentée ni
 La collation par défaut est `Latin1_General_100_BIN2_UTF8`, sensible à la casse ; une variante
 insensible peut être choisie à la création de l'élément. Skifer exige et documente la casse
 exacte. Ces propriétés restent à prouver en 48.9/48.10.
+
+## Catalogue et résolution des noms
+
+`resolve_fqn` accepte un nom littéral non cité d'une à trois parties et conserve sa casse. Un nom
+court `Orders` devient `Warehouse.dbo.Orders` avec les valeurs configurées ; `Sales.Orders`
+devient `Warehouse.Sales.Orders` ; un nom déjà composé de trois parties reste inchangé. Sa
+première partie peut donc désigner un autre Warehouse ou Lakehouse du même espace de travail.
+Les composants vides ou blancs, le NUL et les délimiteurs de citation `` ` ``, `"`, `'`, `[` et
+`]` sont refusés avant toute requête.
+
+`table_exists` et `columns` interrogent la vue `INFORMATION_SCHEMA` de la base résolue avec trois
+paramètres liés. Comme le `=` du serveur peut suivre une collation insensible à la casse, le
+connecteur compare ensuite en Python les valeurs rendues de `TABLE_CATALOG`, `TABLE_SCHEMA` et
+`TABLE_NAME` aux trois composants demandés. Une ligne dont seule la casse diffère est donc
+absente ; `columns` lève `LookupError`. Le catalogue ne crée implicitement aucun schéma ni objet.
+
+Deux comportements restent non prouvés sans Warehouse réel : H6, la visibilité immédiate dans
+`INFORMATION_SCHEMA` d'un objet créé dans la même session, et la possibilité d'interroger ainsi
+le catalogue d'une autre base avec un nom en trois parties. Ils seront vérifiés au point 48.9.
 
 La suite hors ligne prouve que le paquet public et le connecteur s'importent sans pilote DB-API
 installé, que l'exécution préserve le SQL, que la lecture reste bornée et libère son curseur, et
