@@ -99,29 +99,34 @@ La collation par défaut est `Latin1_General_100_BIN2_UTF8`, sensible à la cass
 insensible peut être choisie à la création de l'élément. Skifer exige et documente la casse
 exacte. Ces propriétés restent à prouver en 48.9/48.10.
 
-## Catalogue et résolution des noms
-
-`resolve_fqn` accepte un nom littéral non cité d'une à trois parties et conserve sa casse. Un nom
-court `Orders` devient `Warehouse.dbo.Orders` avec les valeurs configurées ; `Sales.Orders`
-devient `Warehouse.Sales.Orders` ; un nom déjà composé de trois parties reste inchangé. Sa
-première partie peut donc désigner un autre Warehouse ou Lakehouse du même espace de travail.
-Les composants vides ou blancs, le NUL et les délimiteurs de citation `` ` ``, `"`, `'`, `[` et
-`]` sont refusés avant toute requête.
-
-`table_exists` et `columns` interrogent la vue `INFORMATION_SCHEMA` de la base résolue avec trois
-paramètres liés. Comme le `=` du serveur peut suivre une collation insensible à la casse, le
-connecteur compare ensuite en Python les valeurs rendues de `TABLE_CATALOG`, `TABLE_SCHEMA` et
-`TABLE_NAME` aux trois composants demandés. Une ligne dont seule la casse diffère est donc
-absente ; `columns` lève `LookupError`. Le catalogue ne crée implicitement aucun schéma ni objet.
-
-Deux comportements restent non prouvés sans Warehouse réel : H6, la visibilité immédiate dans
-`INFORMATION_SCHEMA` d'un objet créé dans la même session, et la possibilité d'interroger ainsi
-le catalogue d'une autre base avec un nom en trois parties. Ils seront vérifiés au point 48.9.
-
 La suite hors ligne prouve que le paquet public et le connecteur s'importent sans pilote DB-API
 installé, que l'exécution préserve le SQL, que la lecture reste bornée et libère son curseur, et
 que les distributions source et wheel se construisent. Elle ne prouve aucun comportement contre
 un endpoint Fabric.
+
+Au point 48.6, elle couvre aussi la résolution des noms, le filtrage exact du catalogue et le
+refus des charges d'injection avant tout appel SQL.
+
+## Catalogue et résolution des noms
+
+`resolve_fqn` résout un nom littéral non cité d'une à trois parties sans modifier sa casse. Avec
+les valeurs configurées, `Orders` devient `Warehouse.dbo.Orders`, `Sales.Orders` devient
+`Warehouse.Sales.Orders` et un nom de trois parties reste inchangé. La première partie peut ainsi
+désigner un autre Warehouse ou Lakehouse du même espace de travail. Toute requête est précédée du
+refus des composants vides ou blancs, du NUL et des délimiteurs `` ` ``, `"`, `'`, `[` et `]`.
+
+Les méthodes `table_exists` et `columns` interrogent la vue `INFORMATION_SCHEMA` de la base
+résolue avec trois paramètres liés. Le `=` du serveur pouvant suivre une collation insensible à
+la casse, le connecteur compare ensuite en Python les valeurs de `TABLE_CATALOG`, `TABLE_SCHEMA`
+et `TABLE_NAME` aux trois composants demandés. Une différence de casse suffit donc à considérer
+la ligne comme absente, et `columns` lève alors `LookupError`. Aucun schéma ni objet n'est créé
+implicitement par le catalogue. Pour une colonne trouvée, seule la valeur exacte `"YES"` de
+`IS_NULLABLE` produit `nullable=True` ; toute autre valeur produit `nullable=False`, par choix
+restrictif.
+
+Sans Warehouse réel, deux comportements ne sont toujours pas prouvés : H6, la visibilité
+immédiate dans `INFORMATION_SCHEMA` d'un objet créé dans la même session, et l'interrogation du
+catalogue d'une autre base par un nom en trois parties. Ils seront vérifiés au point 48.9.
 
 ## Développement local contre le checkout du cœur
 

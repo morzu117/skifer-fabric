@@ -1,6 +1,6 @@
 """An injected DB-API connection implementing Skifer's read contracts."""
 
-from contextlib import closing, suppress
+from contextlib import suppress
 from typing import Any
 
 from skifer.core import pipeline
@@ -110,19 +110,14 @@ class FabricWarehouseConnector:
             + suffix
         )
         cursor = self.connection.cursor()
-        operation_error = None
         try:
-            with closing(cursor):
-                try:
-                    cursor.execute(sql, tuple(parts))
-                    rows = cursor.fetchall()
-                except BaseException as exc:
-                    operation_error = exc
-                    raise
+            cursor.execute(sql, tuple(parts))
+            rows = cursor.fetchall()
         except BaseException:
-            if operation_error is not None:
-                raise operation_error from None
+            with suppress(Exception):
+                cursor.close()
             raise
+        cursor.close()
         return parts, rows
 
     def table_exists(self, fqn: str) -> bool:

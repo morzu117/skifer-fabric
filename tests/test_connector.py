@@ -425,7 +425,28 @@ def test_table_exists_uses_bound_parameters_and_checks_all_names_exactly():
         execute(TABLES, ("Warehouse", "Sales", "Missing")),
         execute(TABLES, PARAMS),
     ]
-    connection.assert_done(connection.calls)
+    connection.assert_done(
+        [
+            execute(TABLES, PARAMS),
+            execute(TABLES, ("Warehouse", "Sales", "Missing")),
+            execute(TABLES, PARAMS),
+        ]
+    )
+
+
+@pytest.mark.parametrize(
+    "row",
+    [
+        ("warehouse", "Sales", "Orders"),
+        ("Warehouse", "sales", "Orders"),
+        ("Warehouse", "Sales", "orders"),
+    ],
+)
+def test_table_exists_rejects_catalog_rows_whose_case_differs(row):
+    connection = Connection(reply(TABLES, rows=[row]))
+
+    assert not connector(connection).table_exists("Orders")
+    connection.assert_done([execute(TABLES, PARAMS)])
 
 
 def test_catalog_uses_the_resolved_first_part_as_the_database():
@@ -470,7 +491,16 @@ def test_columns_raises_lookup_error_when_absent_or_catalog_case_differs(rows):
     connection.assert_done([execute(COLUMNS, PARAMS)])
 
 
-@pytest.mark.parametrize("payload", ["Orders' OR 1=1", "Orders] WHERE 1=1"])
+@pytest.mark.parametrize(
+    "payload",
+    [
+        "Orders' OR 1=1",
+        "Orders] WHERE 1=1",
+        "Lakehouse].x.y",
+        "db]--.s.t",
+        "db'.s.t",
+    ],
+)
 @pytest.mark.parametrize("method", ["table_exists", "columns"])
 def test_catalog_injection_payload_never_reaches_a_cursor(payload, method):
     connection = Connection()
@@ -497,7 +527,9 @@ def test_catalog_driver_error_is_preserved_and_internal_cursor_is_closed(method,
 
 
 def test_catalog_driver_error_is_preserved_when_close_also_fails():
+    socket_error = OSError("socket failed")
     original = RuntimeError("catalog failed")
+    original.__cause__ = socket_error
     connection = Connection(reply(TABLES, error=original))
     cursor = connection.cursor()
     cursor.close_error = RuntimeError("close failed")
@@ -511,6 +543,7 @@ def test_catalog_driver_error_is_preserved_when_close_also_fails():
     with pytest.raises(RuntimeError) as raised:
         connector(connection).table_exists("Orders")
     assert raised.value is original
+    assert raised.value.__cause__ is socket_error
     assert cursor.closed
     connection.assert_done([execute(TABLES, PARAMS)])
 
