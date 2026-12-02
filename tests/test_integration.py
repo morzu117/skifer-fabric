@@ -540,3 +540,64 @@ def test_h11_ctas_drop_and_sp_rename_run_in_an_explicit_transaction(warehouse):
     assert _fetch(warehouse.connection, f"SELECT [id] FROM {_fqn(warehouse, name)}") == [
         (2,)
     ]
+
+
+def test_h12_warehouse_accepts_create_or_alter_view(warehouse):
+    """H12: a Warehouse accepts the connector's CREATE OR ALTER VIEW statement."""
+    name = f"H12View_{uuid4().hex}"
+
+    warehouse.create_or_replace_view(name, "SELECT 12 AS [id]")
+    assert _fetch(warehouse.connection, f"SELECT [id] FROM {_fqn(warehouse, name)}") == [
+        (12,)
+    ]
+
+    warehouse.create_or_replace_view(name, "SELECT 120 AS [id]")
+    assert _fetch(warehouse.connection, f"SELECT [id] FROM {_fqn(warehouse, name)}") == [
+        (120,)
+    ]
+
+
+def test_h13_db_name_reliably_identifies_the_current_database(warehouse):
+    """H13: DB_NAME() reliably identifies the current Warehouse database."""
+    observed = [
+        _fetch(warehouse.connection, "SELECT DB_NAME()")[0][0]
+        for _ in range(3)
+    ]
+    assert observed == [warehouse.database] * 3
+
+
+def test_h14_two_part_ddl_and_sp_rename_run_in_the_current_database(warehouse):
+    """H14: two-part DDL and sp_rename run in the verified current database."""
+    original = f"H14Original_{uuid4().hex}"
+    renamed = f"H14Renamed_{uuid4().hex}"
+    original_local = f"{_quote(warehouse.schema)}.{_quote(original)}"
+
+    assert _fetch(warehouse.connection, "SELECT DB_NAME()") == [(warehouse.database,)]
+    _execute(
+        warehouse.connection,
+        f"CREATE TABLE {original_local} AS SELECT 14 AS [id]",
+    )
+    _execute(
+        warehouse.connection,
+        f"EXEC sp_rename N'{original_local}', N'{renamed}'",
+    )
+
+    assert not warehouse.table_exists(original)
+    assert warehouse.table_exists(renamed)
+    assert _fetch(warehouse.connection, f"SELECT [id] FROM {_fqn(warehouse, renamed)}") == [
+        (14,)
+    ]
+
+
+def test_h15_autocommit_true_preserves_explicit_publication_transactions(warehouse):
+    """H15: autocommit=True preserves explicit publication transactions."""
+    name = f"H15Transactional_{uuid4().hex}"
+    assert warehouse.connection.autocommit is True
+
+    warehouse.write_table(name, "SELECT 15 AS [id]", "overwrite")
+    warehouse.write_table(name, "SELECT 150 AS [id]", "overwrite")
+
+    assert _fetch(warehouse.connection, "SELECT @@TRANCOUNT") == [(0,)]
+    assert _fetch(warehouse.connection, f"SELECT [id] FROM {_fqn(warehouse, name)}") == [
+        (150,)
+    ]

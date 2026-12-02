@@ -286,6 +286,10 @@ cœur, jamais une adaptation de la comparaison.
 | H9 — FQN trois parties dans un notebook | sonde Lakehouse Spark 48.11 ; hors de ce connecteur Warehouse |
 | H10 — curseurs multiples par connexion | `test_h10_records_two_active_cursor_behaviour` rapporte `accepted` ou `busy` après un seul `fetchone` sur un résultat volumineux (48.9) |
 | H11 — CTAS/`sp_rename` en transaction explicite | kit réel complet ; profondeur lue au DROP et échec injecté après DROP avec rollback sans perte (48.9) |
+| H12 — Un Warehouse accepte l'instruction `CREATE OR ALTER VIEW` émise par le connecteur. | `test_h12_warehouse_accepts_create_or_alter_view` (48.9) |
+| H13 — `DB_NAME()` identifie fiablement la base courante sur la connexion Warehouse. | `test_h13_db_name_reliably_identifies_the_current_database` (48.9) |
+| H14 — Les DDL à deux parties et `sp_rename` s'exécutent dans la base courante vérifiée. | `test_h14_two_part_ddl_and_sp_rename_run_in_the_current_database` (48.9) |
+| H15 — `autocommit=True` n'altère pas les transactions explicites utilisées pour publier. | `test_h15_autocommit_true_preserves_explicit_publication_transactions` (48.9) |
 
 ## Matrice de capacités Fabric
 
