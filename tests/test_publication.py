@@ -1,4 +1,5 @@
 import re
+import warnings
 
 import pytest
 from skifer.core.ir import parse_to_ir
@@ -407,7 +408,45 @@ def test_post_commit_transaction_check_reports_encompassing_transaction():
         reply(CLEANUP),
     )
 
-    with pytest.raises(ValueError, match="not guaranteed committed"):
+    with pytest.raises(ValueError) as raised:
+        connector(connection).write_table("Result", SELECT, "overwrite")
+
+    message = str(raised.value)
+    assert "connector COMMIT TRANSACTION was executed" in message
+    assert "encompassing transaction remains" in message
+    assert "not guaranteed durable" in message
+    connection.assert_done(
+        [
+            *preflight_calls(),
+            mutation_precheck_call(),
+            execute("BEGIN TRANSACTION"),
+            execute(CTAS),
+            execute(f"DROP TABLE {TARGET_LOCAL}"),
+            execute(RENAME),
+            execute("COMMIT TRANSACTION"),
+            execute(TRANCOUNT),
+            execute(CLEANUP),
+        ]
+    )
+
+
+def test_post_commit_depth_read_failure_warns_but_publication_succeeds():
+    connection = Connection(
+        *preflight("BASE TABLE"),
+        mutation_precheck(),
+        reply("BEGIN TRANSACTION"),
+        reply(CTAS),
+        reply(f"DROP TABLE {TARGET_LOCAL}"),
+        reply(RENAME),
+        reply("COMMIT TRANSACTION"),
+        reply(TRANCOUNT, error=RuntimeError("connection lost")),
+        reply(CLEANUP),
+    )
+
+    with pytest.warns(
+        RuntimeWarning,
+        match="COMMIT completed; transaction depth could not be re-read",
+    ):
         connector(connection).write_table("Result", SELECT, "overwrite")
 
     connection.assert_done(
@@ -418,6 +457,53 @@ def test_post_commit_transaction_check_reports_encompassing_transaction():
             execute(CTAS),
             execute(f"DROP TABLE {TARGET_LOCAL}"),
             execute(RENAME),
+            execute("COMMIT TRANSACTION"),
+            execute(TRANCOUNT),
+            execute(CLEANUP),
+        ]
+    )
+
+
+def test_committed_append_depth_warning_filter_error_does_not_fail_publication():
+    columns = [("id", "bigint", "NO"), ("label", "varchar", "YES")]
+    details = [
+        ("id", "bigint", None, 19, 0, None),
+        ("label", "varchar", 100, None, None, None),
+    ]
+    insert = (
+        f"INSERT INTO {TARGET_LOCAL} ([id], [label]) "
+        f"SELECT [id], [label] FROM {TRANSIT_LOCAL}"
+    )
+    connection = Connection(
+        *preflight("BASE TABLE"),
+        mutation_precheck(),
+        reply("BEGIN TRANSACTION"),
+        reply(CTAS),
+        columns_reply(TRANSIT, columns),
+        columns_reply(TARGET, columns),
+        type_details_reply(TRANSIT, details),
+        type_details_reply(TARGET, details),
+        reply(insert),
+        reply("COMMIT TRANSACTION"),
+        reply(TRANCOUNT, error=RuntimeError("connection lost")),
+        reply(CLEANUP),
+    )
+
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")
+        connector(connection).write_table("Result", SELECT, "append")
+
+    connection.assert_done(
+        [
+            *preflight_calls(),
+            mutation_precheck_call(),
+            execute("BEGIN TRANSACTION"),
+            execute(CTAS),
+            columns_call(TRANSIT),
+            columns_call(TARGET),
+            type_details_call(TRANSIT),
+            type_details_call(TARGET),
+            execute(insert),
             execute("COMMIT TRANSACTION"),
             execute(TRANCOUNT),
             execute(CLEANUP),
@@ -693,17 +779,18 @@ def test_overwrite_failure_cleans_only_after_rollback_restores_target(failed_sta
     connection.assert_done(expected)
 
 
-def test_failed_rollback_preserves_transit_notes_origin_and_rereads_transaction_depth():
-    original = RuntimeError("rename failed")
+def test_failed_commit_and_rollback_notes_uncertain_outcome_and_transit_to_verify():
+    original = RuntimeError("commit reply lost")
     connection = Connection(
         *preflight("BASE TABLE"),
         mutation_precheck(),
         reply("BEGIN TRANSACTION"),
         reply(CTAS),
         reply(f"DROP TABLE {TARGET_LOCAL}"),
-        reply(RENAME, error=original),
+        reply(RENAME),
+        reply("COMMIT TRANSACTION", error=original),
         reply("ROLLBACK TRANSACTION", error=RuntimeError("rollback failed")),
-        reply(TRANCOUNT, rows=[(1,)]),
+        reply(TRANCOUNT, rows=[(0,)]),
     )
 
     with pytest.raises(RuntimeError) as raised:
@@ -711,8 +798,54 @@ def test_failed_rollback_preserves_transit_notes_origin_and_rereads_transaction_
 
     assert raised.value is original
     notes = getattr(original, "__notes__", [])
-    assert any("connection may remain in a transaction" in note for note in notes)
-    assert any(TRANSIT in note and "Warehouse.Sales.Result" in note for note in notes)
+    assert any(
+        "COMMIT TRANSACTION was attempted and may have completed" in note
+        and "uncertain" in note
+        for note in notes
+    )
+    assert any(
+        "Verify transit table" in note
+        and TRANSIT in note
+        and "Warehouse.Sales.Result" in note
+        for note in notes
+    )
+    assert all("Preserved" not in note for note in notes)
+    assert all("remain in a transaction" not in note for note in notes)
+    connection.assert_done(
+        [
+            *preflight_calls(),
+            mutation_precheck_call(),
+            execute("BEGIN TRANSACTION"),
+            execute(CTAS),
+            execute(f"DROP TABLE {TARGET_LOCAL}"),
+            execute(RENAME),
+            execute("COMMIT TRANSACTION"),
+            execute("ROLLBACK TRANSACTION"),
+            execute(TRANCOUNT),
+        ]
+    )
+
+
+def test_keyboard_interrupt_during_rollback_is_reraised_after_origin_is_noted():
+    original = RuntimeError("rename failed")
+    interruption = KeyboardInterrupt("stop rollback")
+    connection = Connection(
+        *preflight("BASE TABLE"),
+        mutation_precheck(),
+        reply("BEGIN TRANSACTION"),
+        reply(CTAS),
+        reply(f"DROP TABLE {TARGET_LOCAL}"),
+        reply(RENAME, error=original),
+        reply("ROLLBACK TRANSACTION", error=interruption),
+    )
+
+    with pytest.raises(KeyboardInterrupt) as raised:
+        connector(connection).write_table("Result", SELECT, "overwrite")
+
+    assert raised.value is interruption
+    notes = getattr(original, "__notes__", [])
+    assert any("ROLLBACK TRANSACTION failed" in note for note in notes)
+    assert any("Verify transit table" in note and TRANSIT in note for note in notes)
     connection.assert_done(
         [
             *preflight_calls(),
@@ -722,12 +855,11 @@ def test_failed_rollback_preserves_transit_notes_origin_and_rereads_transaction_
             execute(f"DROP TABLE {TARGET_LOCAL}"),
             execute(RENAME),
             execute("ROLLBACK TRANSACTION"),
-            execute(TRANCOUNT),
         ]
     )
 
 
-def test_successful_rollback_without_restored_target_preserves_transit_and_notes_origin():
+def test_successful_rollback_without_restored_target_notes_objects_to_verify():
     original = RuntimeError("rename failed")
     connection = Connection(
         *preflight("BASE TABLE"),
@@ -829,6 +961,87 @@ def test_success_path_cleanup_failure_warns_with_orphan_transit_name():
             mutation_precheck_call(),
             execute(CTAS),
             execute(RENAME),
+            execute(CLEANUP),
+        ]
+    )
+
+
+def test_success_cleanup_warning_filter_error_does_not_fail_publication():
+    connection = Connection(
+        *preflight(),
+        mutation_precheck(),
+        reply(CTAS),
+        reply(RENAME),
+        reply(CLEANUP, error=RuntimeError("cleanup failed")),
+    )
+
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")
+        connector(connection).write_table("Result", SELECT, "overwrite")
+
+    connection.assert_done(
+        [
+            *preflight_calls(),
+            mutation_precheck_call(),
+            execute(CTAS),
+            execute(RENAME),
+            execute(CLEANUP),
+        ]
+    )
+
+
+def test_success_cleanup_warning_does_not_swallow_keyboard_interrupt(monkeypatch):
+    interruption = KeyboardInterrupt("stop warning")
+
+    def interrupt_warning(*args, **kwargs):
+        raise interruption
+
+    monkeypatch.setattr(connector_module.warnings, "warn", interrupt_warning)
+    connection = Connection(
+        *preflight(),
+        mutation_precheck(),
+        reply(CTAS),
+        reply(RENAME),
+        reply(CLEANUP, error=RuntimeError("cleanup failed")),
+    )
+
+    with pytest.raises(KeyboardInterrupt) as raised:
+        connector(connection).write_table("Result", SELECT, "overwrite")
+
+    assert raised.value is interruption
+    connection.assert_done(
+        [
+            *preflight_calls(),
+            mutation_precheck_call(),
+            execute(CTAS),
+            execute(RENAME),
+            execute(CLEANUP),
+        ]
+    )
+
+
+def test_failed_publication_cleanup_failure_notes_orphan_transit():
+    original = RuntimeError("ctas failed")
+    connection = Connection(
+        *preflight(),
+        mutation_precheck(),
+        reply(CTAS, error=original),
+        reply(CLEANUP, error=RuntimeError("cleanup failed")),
+    )
+
+    with pytest.raises(RuntimeError) as raised:
+        connector(connection).write_table("Result", SELECT, "overwrite")
+
+    assert raised.value is original
+    assert any(
+        "orphan transit table" in note and TRANSIT in note
+        for note in getattr(original, "__notes__", [])
+    )
+    connection.assert_done(
+        [
+            *preflight_calls(),
+            mutation_precheck_call(),
+            execute(CTAS),
             execute(CLEANUP),
         ]
     )

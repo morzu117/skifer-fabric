@@ -97,18 +97,21 @@ matérialise le `SELECT` dans une table de transit du même schéma avec `CREATE
   être une `BASE TABLE` exacte et le CTAS, le `DROP TABLE` et le `sp_rename` se font entre des
   instructions `BEGIN TRANSACTION` et `COMMIT TRANSACTION` du connecteur (D6). Ce remplacement
   crée un nouvel objet : les permissions, propriétés et l'historique de la cible ne sont pas
-  conservés ;
+  conservés. H11 — l'acceptation du CTAS et de `sp_rename` dans cette transaction explicite par
+  Fabric Warehouse — reste à prouver ; un refus fait échouer l'overwrite d'une cible existante
+  sans la perdre grâce au rollback ;
 - `append` exige une `BASE TABLE` existante, compare exactement les noms et la définition des
   types, puis exécute le CTAS et l'`INSERT` dans une transaction explicite du connecteur.
 
 Les instructions transactionnelles sont séparées afin de rendre chaque échec observable et de
 pouvoir lancer un `ROLLBACK TRANSACTION` précis. Le transit porte un suffixe hexadécimal aléatoire,
 reste dans la limite T-SQL de 128 caractères et est refusé s'il existe déjà. Après un échec dans
-la transaction, il n'est supprimé que si le rollback réussit et si le catalogue confirme le
-retour de la cible ; sinon il est conservé et l'exception d'origine le signale dans une note. Un
-rollback raté déclenche aussi une relecture en meilleur effort de `@@TRANCOUNT`. Une erreur de
-nettoyage ne masque jamais l'erreur de publication ; sur le chemin de succès, elle émet un warning
-qui nomme le transit orphelin.
+la transaction, le nettoyage n'est tenté que si le rollback réussit et si le catalogue confirme
+le retour de la cible ; sinon l'exception d'origine nomme le transit et la cible à vérifier, sans
+affirmer l'état de la transaction ni l'existence du transit. Un rollback raté déclenche aussi une
+relecture en meilleur effort de `@@TRANCOUNT`. Une erreur de nettoyage ne masque jamais l'erreur
+de publication ; sur le chemin de succès, elle émet un warning qui nomme le transit orphelin sans
+pouvoir transformer la publication réussie en exception, même avec un filtre `error`.
 
 Le SQL de l'appelant est validé par l'arbre `sqlglot` comme une unique requête en lecture seule,
 puis émis sans aucune réécriture, y compris ses espaces et commentaires. Le transit est nécessaire
@@ -119,20 +122,26 @@ reste à prouver par le run réel.
 La publication est limitée à la base configurée : après résolution, la première partie du FQN
 doit être exactement `database`. Comme les DDL utilisent `[schema].[objet]` et que `sp_rename`
 agit dans la base courante, `SELECT DB_NAME()` doit en plus rendre exactement `database` avant
-toute mutation.
+toute mutation, casse comprise. L'argument `database` doit donc être écrit avec la casse réelle
+de la base.
 
 Conformément à D7, `supports_caller_transactions=True` et
 `joins_caller_transaction=False`. Avant toute mutation, la connexion doit être en autocommit et
 `SELECT @@TRANCOUNT` doit rendre zéro. Pour les écritures transactionnelles, le connecteur le
 relit immédiatement avant `BEGIN TRANSACTION`, puis exige de nouveau zéro juste après
 `COMMIT TRANSACTION`. Le connecteur ne rejoint donc jamais et ne commit jamais une transaction
-de l'appelant. H3 — la suffisance de ces contrôles à travers les deux pilotes — reste non prouvée.
+de l'appelant. Si la relecture post-commit échoue, la publication reste réussie et un warning le
+signale ; une profondeur non nulle indique explicitement que le commit du connecteur a été exécuté
+mais qu'une transaction englobante subsiste, donc que la durabilité n'est pas garantie. H3 — la
+suffisance de ces contrôles à travers les deux pilotes — reste non prouvée.
 
 `append_checks_types=True` signifie une égalité exacte de `DATA_TYPE`,
 `CHARACTER_MAXIMUM_LENGTH`, `NUMERIC_PRECISION`, `NUMERIC_SCALE` et `DATETIME_PRECISION`, lus par
 paramètres liés pour la cible et le transit. La nullabilité n'est volontairement pas comparée :
 si le transit contient un `NULL` destiné à une colonne `NOT NULL`, l'`INSERT` échoue bruyamment et
-la transaction est annulée.
+la transaction est annulée. Cette égalité stricte est un choix sûr qui peut refuser des appends
+légitimes lorsque le CTAS infère d'autres longueurs ou précisions. Un tel refus arrive après la
+création du transit, qui est nettoyé, et toujours avant une mutation de la cible.
 
 La suite hors ligne vérifie les séquences et le nettoyage, mais ne prouve pas encore H2 —
 l'atomicité de `DROP TABLE` + `sp_rename` pour un lecteur concurrent — ni H4 — la persistance de
@@ -210,5 +219,7 @@ garde de publication PyPI exige leur retrait du manifeste avant toute release de
 - H7 — Une vue créée sur le SQL analytics endpoint survit à la resynchronisation des métadonnées.
 - H10 — Plusieurs curseurs actifs par connexion avec `mssql-python`/`pyodbc` ; hypothèse levée par
   le run réel du point 48.9.
+- H11 — Le CTAS et `sp_rename` sont acceptés par Fabric Warehouse dans une transaction explicite ;
+  si ce n'est pas le cas, l'overwrite d'une cible existante échoue sans perte grâce au rollback.
 
 MIT — voir [LICENSE](LICENSE).

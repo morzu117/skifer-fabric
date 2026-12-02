@@ -7,10 +7,10 @@ All notable changes to this project are documented here. The format follows
 
 ### Added
 - Plan 48.7: hardened byte-preserving view and table publication with an exact `DB_NAME()` guard,
-  transaction-depth checks around connector transactions, loss-safe transit preservation and
-  rollback diagnostics, full append type-detail comparison, escaped `sp_rename` literals,
-  differential T-SQL validation tests, and orphan-cleanup warnings. Overwrite replaces the object
-  rather than preserving its permissions or properties; H1-H3 and both declared write modes
+  transaction-depth checks around connector transactions, commit-safe warnings, uncertain-outcome
+  rollback diagnostics, named orphan-cleanup notes, full append type-detail comparison, escaped
+  `sp_rename` literals, and differential T-SQL validation tests. Overwrite replaces the object
+  rather than preserving its permissions or properties; H1-H3, H11, and both declared write modes
   remain unproved until the real Warehouse run in 48.9.
 - Plan 48.6: literal one-to-three-part name resolution, parameterized Fabric
   `INFORMATION_SCHEMA` reads with an exact Python-side case check, shared pipeline compile and

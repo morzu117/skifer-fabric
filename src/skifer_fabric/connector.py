@@ -55,6 +55,14 @@ def _add_exception_note(exc: BaseException, note: str) -> None:
     notes.append(note)
 
 
+def _warn_without_raising(message: str) -> None:
+    """Emit a warning without letting an ``error`` filter change the outcome."""
+    try:
+        warnings.warn(message, RuntimeWarning, stacklevel=2)
+    except Exception:  # noqa: BLE001, S110 - warning cannot undo publication
+        pass
+
+
 def _select(sql: str) -> str:
     """Validate one read-only Fabric query and return the authored bytes unchanged."""
     if not isinstance(sql, str):
@@ -265,11 +273,18 @@ class FabricWarehouseConnector:
             )
 
     def _require_committed_transaction(self) -> None:
-        depth = self._transaction_depth()
+        try:
+            depth = self._transaction_depth()
+        except Exception:  # noqa: BLE001 - the connector COMMIT already completed
+            _warn_without_raising(
+                "COMMIT completed; transaction depth could not be re-read"
+            )
+            return
         if depth != 0:
             raise ValueError(
-                "COMMIT TRANSACTION left an encompassing transaction open "
-                f"(@@TRANCOUNT is {depth}); publication is not guaranteed committed"
+                "The connector COMMIT TRANSACTION was executed, but an encompassing "
+                f"transaction remains (@@TRANCOUNT is {depth}); publication is not "
+                "guaranteed durable"
             )
 
     def _publication_parts(self, fqn: str) -> list[str]:
@@ -316,18 +331,27 @@ class FabricWarehouseConnector:
         suffix = f"__skifer_transit_{uuid4().hex}"
         return f"{target[: 128 - len(suffix)]}{suffix}"
 
-    def _drop_transit(self, local_name: str, *, warn: bool) -> None:
+    def _drop_transit(
+        self,
+        local_name: str,
+        transit_fqn: str,
+        *,
+        succeeded: bool,
+        publication_error: BaseException | None,
+    ) -> None:
         # Cleanup must never hide the publication result. BaseException deliberately
-        # remains visible, while an ordinary driver error is either silent on the
-        # failure path or reported as an orphan on the success path.
+        # remains visible, while an ordinary driver error is reported without replacing
+        # either a successful publication or the original publication exception.
         try:
             self._execute_internal(f"DROP TABLE IF EXISTS {local_name}")
         except Exception as exc:  # noqa: BLE001 - cleanup must not replace success
-            if warn:
-                warnings.warn(
-                    f"Could not remove orphan transit table {local_name}: {exc}",
-                    RuntimeWarning,
-                    stacklevel=2,
+            message = f"Could not remove orphan transit table {transit_fqn!r}: {exc}"
+            if succeeded:
+                _warn_without_raising(message)
+            elif publication_error is not None:
+                _add_exception_note(
+                    publication_error,
+                    message,
                 )
 
     @staticmethod
@@ -433,6 +457,8 @@ class FabricWarehouseConnector:
         transit_may_exist = False
         cleanup_transit = True
         succeeded = False
+        publication_error = None
+        commit_attempted = False
         target_fqn = ".".join(target_parts)
         try:
             if target_type is not None:
@@ -475,43 +501,69 @@ class FabricWarehouseConnector:
                     f"SELECT {ordered} FROM {transit_local}"
                 )
             if in_transaction:
+                commit_attempted = True
                 self._execute_internal("COMMIT TRANSACTION")
                 in_transaction = False
                 self._require_committed_transaction()
             succeeded = True
         except BaseException as exc:
+            publication_error = exc
             if in_transaction:
                 rollback_succeeded = False
                 try:
                     self._execute_internal("ROLLBACK TRANSACTION")
                     rollback_succeeded = True
-                except BaseException:  # noqa: BLE001 - preserve the publication error
-                    try:
-                        depth_detail = f"@@TRANCOUNT is {self._transaction_depth()}"
-                    except BaseException:  # noqa: BLE001 - diagnostic best effort
-                        depth_detail = "@@TRANCOUNT could not be read"
+                except BaseException as rollback_exc:
+                    if isinstance(rollback_exc, Exception):
+                        try:
+                            depth_detail = f"@@TRANCOUNT is {self._transaction_depth()}"
+                        except BaseException:  # noqa: BLE001 - diagnostic best effort
+                            depth_detail = "@@TRANCOUNT could not be read"
+                    else:
+                        depth_detail = "@@TRANCOUNT was not re-read after the interruption"
+                    commit_detail = (
+                        " COMMIT TRANSACTION was attempted and may have completed."
+                        if commit_attempted
+                        else ""
+                    )
                     _add_exception_note(
                         exc,
-                        f"ROLLBACK TRANSACTION failed; {depth_detail}; "
-                        "the connection may remain in a transaction.",
+                        f"ROLLBACK TRANSACTION failed.{commit_detail} Diagnostic: "
+                        f"{depth_detail}. Publication durability and transit state are "
+                        "uncertain.",
                     )
+                    cleanup_transit = False
+                    _add_exception_note(
+                        exc,
+                        f"Verify transit table {transit_fqn!r} and target "
+                        f"{target_fqn!r}; the transit may have been committed, rolled "
+                        "back, or left pending because rollback was not confirmed.",
+                    )
+                    if not isinstance(rollback_exc, Exception):
+                        raise
                 target_restored = False
                 if rollback_succeeded:
                     try:
                         target_restored = self._table_type(target_fqn) == "BASE TABLE"
                     except BaseException:  # noqa: BLE001 - catalog check best effort
                         target_restored = False
-                if not (rollback_succeeded and target_restored):
+                if rollback_succeeded and not target_restored:
                     cleanup_transit = False
                     _add_exception_note(
                         exc,
-                        f"Preserved transit table {transit_fqn!r} because target "
-                        f"{target_fqn!r} was not confirmed restored after the failure.",
+                        f"Verify transit table {transit_fqn!r} and target "
+                        f"{target_fqn!r}; target restoration was not confirmed after "
+                        "rollback.",
                     )
             raise
         finally:
             if transit_may_exist and cleanup_transit:
-                self._drop_transit(transit_local, warn=succeeded)
+                self._drop_transit(
+                    transit_local,
+                    transit_fqn,
+                    succeeded=succeeded,
+                    publication_error=publication_error,
+                )
 
     def capability(self, key):
         return capability("fabric", key)
