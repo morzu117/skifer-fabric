@@ -1,0 +1,9253 @@
+{
+  "skifer_commit": "05a7ffc967c0b32c6327098222ab0f1233b15b6b",
+  "duckdb_version": "1.5.6",
+  "pyspark_version": "4.1.1",
+  "dataset": {
+    "orders": {
+      "columns": [
+        {
+          "name": "order_id",
+          "spark_type": "int",
+          "duckdb_type": "INTEGER"
+        },
+        {
+          "name": "customer_id",
+          "spark_type": "int",
+          "duckdb_type": "INTEGER"
+        },
+        {
+          "name": "country",
+          "spark_type": "string",
+          "duckdb_type": "VARCHAR"
+        },
+        {
+          "name": "status",
+          "spark_type": "string",
+          "duckdb_type": "VARCHAR"
+        },
+        {
+          "name": "amount",
+          "spark_type": "decimal(12,2)",
+          "duckdb_type": "DECIMAL(12,2)"
+        },
+        {
+          "name": "unit_price",
+          "spark_type": "double",
+          "duckdb_type": "DOUBLE"
+        },
+        {
+          "name": "order_date",
+          "spark_type": "date",
+          "duckdb_type": "DATE"
+        },
+        {
+          "name": "order_date_text",
+          "spark_type": "string",
+          "duckdb_type": "VARCHAR"
+        },
+        {
+          "name": "order_date_fr",
+          "spark_type": "string",
+          "duckdb_type": "VARCHAR"
+        },
+        {
+          "name": "sku",
+          "spark_type": "string",
+          "duckdb_type": "VARCHAR"
+        },
+        {
+          "name": "note",
+          "spark_type": "string",
+          "duckdb_type": "VARCHAR"
+        }
+      ],
+      "rows": [
+        [
+          1,
+          null,
+          "FR",
+          "DONE",
+          null,
+          2.675,
+          "2026-01-01",
+          "2026-01-01",
+          "01/01/2026",
+          "AB-123-X",
+          "  Mixed Case  "
+        ],
+        [
+          2,
+          1,
+          "DE",
+          "PENDING",
+          "0.00",
+          0.5,
+          "2026-01-02",
+          "2026-01-02",
+          "02/01/2026",
+          "CD-456-Y",
+          "Zo\u00eb"
+        ],
+        [
+          3,
+          2,
+          "IT",
+          "CANCELLED",
+          "-2.50",
+          1.5,
+          "2026-01-03",
+          "2026-01-03",
+          "03/01/2026",
+          "EF-789-Z",
+          null
+        ],
+        [
+          4,
+          3,
+          "ES",
+          "DONE",
+          "2.50",
+          2.5,
+          "2026-01-04",
+          "2026-01-04",
+          "04/01/2026",
+          "AB-123-X",
+          "abc"
+        ],
+        [
+          5,
+          4,
+          null,
+          "PENDING",
+          "10.25",
+          -2.5,
+          "2026-01-05",
+          "2026-01-05",
+          "05/01/2026",
+          "CD-456-Y",
+          " ABC "
+        ],
+        [
+          6,
+          5,
+          "FR",
+          "CANCELLED",
+          "100.00",
+          2.7,
+          "2026-01-06",
+          "2026-01-06",
+          "06/01/2026",
+          "EF-789-Z",
+          "  Mixed Case  "
+        ],
+        [
+          7,
+          6,
+          "DE",
+          "DONE",
+          null,
+          2.675,
+          null,
+          null,
+          null,
+          "AB-123-X",
+          "Zo\u00eb"
+        ],
+        [
+          8,
+          7,
+          "IT",
+          "PENDING",
+          "0.00",
+          0.5,
+          "2026-01-08",
+          "2026-01-08",
+          "08/01/2026",
+          "CD-456-Y",
+          null
+        ],
+        [
+          9,
+          8,
+          "ES",
+          "CANCELLED",
+          "-2.50",
+          1.5,
+          "2026-01-09",
+          "2026-01-09",
+          "09/01/2026",
+          "EF-789-Z",
+          "abc"
+        ],
+        [
+          10,
+          99,
+          null,
+          "DONE",
+          "2.50",
+          2.5,
+          "2026-01-10",
+          "2026-01-10",
+          "10/01/2026",
+          "AB-123-X",
+          " ABC "
+        ],
+        [
+          11,
+          null,
+          "FR",
+          "PENDING",
+          "10.25",
+          -2.5,
+          "2026-01-11",
+          "2026-01-11",
+          "11/01/2026",
+          "CD-456-Y",
+          "  Mixed Case  "
+        ],
+        [
+          12,
+          1,
+          "DE",
+          "CANCELLED",
+          "100.00",
+          2.7,
+          "2026-01-12",
+          "2026-01-12",
+          "12/01/2026",
+          "EF-789-Z",
+          "Zo\u00eb"
+        ],
+        [
+          13,
+          2,
+          "IT",
+          "DONE",
+          null,
+          2.675,
+          "2026-01-13",
+          "2026-01-13",
+          "13/01/2026",
+          "AB-123-X",
+          null
+        ],
+        [
+          14,
+          3,
+          "ES",
+          "PENDING",
+          "0.00",
+          0.5,
+          null,
+          null,
+          null,
+          "CD-456-Y",
+          "abc"
+        ],
+        [
+          15,
+          4,
+          null,
+          "CANCELLED",
+          "-2.50",
+          1.5,
+          "2026-01-15",
+          "2026-01-15",
+          "15/01/2026",
+          "EF-789-Z",
+          " ABC "
+        ],
+        [
+          16,
+          5,
+          "FR",
+          "DONE",
+          "2.50",
+          2.5,
+          "2026-01-16",
+          "2026-01-16",
+          "16/01/2026",
+          "AB-123-X",
+          "  Mixed Case  "
+        ],
+        [
+          17,
+          6,
+          "DE",
+          "PENDING",
+          "10.25",
+          -2.5,
+          "2026-01-17",
+          "2026-01-17",
+          "17/01/2026",
+          "CD-456-Y",
+          "Zo\u00eb"
+        ],
+        [
+          18,
+          7,
+          "IT",
+          "CANCELLED",
+          "100.00",
+          2.7,
+          "2026-01-18",
+          "2026-01-18",
+          "18/01/2026",
+          "EF-789-Z",
+          null
+        ],
+        [
+          19,
+          8,
+          "ES",
+          "DONE",
+          null,
+          2.675,
+          "2026-01-19",
+          "2026-01-19",
+          "19/01/2026",
+          "AB-123-X",
+          "abc"
+        ],
+        [
+          20,
+          99,
+          null,
+          "PENDING",
+          "0.00",
+          0.5,
+          "2026-01-20",
+          "2026-01-20",
+          "20/01/2026",
+          "CD-456-Y",
+          " ABC "
+        ],
+        [
+          21,
+          null,
+          "FR",
+          "CANCELLED",
+          "-2.50",
+          1.5,
+          null,
+          null,
+          null,
+          "EF-789-Z",
+          "  Mixed Case  "
+        ],
+        [
+          22,
+          1,
+          "DE",
+          "DONE",
+          "2.50",
+          2.5,
+          "2026-01-22",
+          "2026-01-22",
+          "22/01/2026",
+          "AB-123-X",
+          "Zo\u00eb"
+        ],
+        [
+          23,
+          2,
+          "IT",
+          "PENDING",
+          "10.25",
+          -2.5,
+          "2026-01-23",
+          "2026-01-23",
+          "23/01/2026",
+          "CD-456-Y",
+          null
+        ],
+        [
+          24,
+          3,
+          "ES",
+          "CANCELLED",
+          "100.00",
+          2.7,
+          "2026-01-24",
+          "2026-01-24",
+          "24/01/2026",
+          "EF-789-Z",
+          "abc"
+        ],
+        [
+          25,
+          4,
+          null,
+          "DONE",
+          null,
+          2.675,
+          "2026-01-25",
+          "2026-01-25",
+          "25/01/2026",
+          "AB-123-X",
+          " ABC "
+        ],
+        [
+          26,
+          5,
+          "FR",
+          "PENDING",
+          "0.00",
+          0.5,
+          "2026-01-26",
+          "2026-01-26",
+          "26/01/2026",
+          "CD-456-Y",
+          "  Mixed Case  "
+        ],
+        [
+          27,
+          6,
+          "DE",
+          "CANCELLED",
+          "-2.50",
+          1.5,
+          "2026-01-27",
+          "2026-01-27",
+          "27/01/2026",
+          "EF-789-Z",
+          "Zo\u00eb"
+        ],
+        [
+          28,
+          7,
+          "IT",
+          "DONE",
+          "2.50",
+          2.5,
+          null,
+          null,
+          null,
+          "AB-123-X",
+          null
+        ],
+        [
+          29,
+          8,
+          "ES",
+          "PENDING",
+          "10.25",
+          -2.5,
+          "2026-01-29",
+          "2026-01-29",
+          "29/01/2026",
+          "CD-456-Y",
+          "abc"
+        ],
+        [
+          30,
+          99,
+          null,
+          "CANCELLED",
+          "100.00",
+          2.7,
+          "2026-01-30",
+          "2026-01-30",
+          "30/01/2026",
+          "EF-789-Z",
+          " ABC "
+        ]
+      ]
+    },
+    "customers": {
+      "columns": [
+        {
+          "name": "customer_id",
+          "spark_type": "int",
+          "duckdb_type": "INTEGER"
+        },
+        {
+          "name": "name",
+          "spark_type": "string",
+          "duckdb_type": "VARCHAR"
+        },
+        {
+          "name": "cust_country",
+          "spark_type": "string",
+          "duckdb_type": "VARCHAR"
+        },
+        {
+          "name": "segment",
+          "spark_type": "string",
+          "duckdb_type": "VARCHAR"
+        }
+      ],
+      "rows": [
+        [
+          1,
+          "Customer 1",
+          "DE",
+          "BUSINESS"
+        ],
+        [
+          2,
+          "Customer 2",
+          "IT",
+          "RETAIL"
+        ],
+        [
+          3,
+          "Customer 3",
+          "ES",
+          "BUSINESS"
+        ],
+        [
+          4,
+          "Customer 4",
+          "FR",
+          "RETAIL"
+        ],
+        [
+          5,
+          "Customer 5",
+          "DE",
+          "BUSINESS"
+        ],
+        [
+          6,
+          "Customer 6",
+          "IT",
+          "RETAIL"
+        ],
+        [
+          7,
+          "Customer 7",
+          "ES",
+          "BUSINESS"
+        ],
+        [
+          8,
+          "Customer 8",
+          "FR",
+          "RETAIL"
+        ],
+        [
+          9,
+          "Customer 9",
+          "DE",
+          "BUSINESS"
+        ],
+        [
+          10,
+          "Customer 10",
+          "IT",
+          "RETAIL"
+        ],
+        [
+          11,
+          "Customer 11",
+          "ES",
+          "BUSINESS"
+        ],
+        [
+          12,
+          "Customer 12",
+          "FR",
+          "RETAIL"
+        ]
+      ]
+    },
+    "countries": {
+      "columns": [
+        {
+          "name": "country",
+          "spark_type": "string",
+          "duckdb_type": "VARCHAR"
+        },
+        {
+          "name": "country_name",
+          "spark_type": "string",
+          "duckdb_type": "VARCHAR"
+        },
+        {
+          "name": "region",
+          "spark_type": "string",
+          "duckdb_type": "VARCHAR"
+        }
+      ],
+      "rows": [
+        [
+          "FR",
+          "France",
+          "EU"
+        ],
+        [
+          "DE",
+          "Germany",
+          "EU"
+        ],
+        [
+          "IT",
+          "Italy",
+          "EU"
+        ],
+        [
+          "ES",
+          "Spain",
+          "EU"
+        ],
+        [
+          "GB",
+          "United Kingdom",
+          "EUROPE"
+        ],
+        [
+          "US",
+          "United States",
+          "AMERICA"
+        ]
+      ]
+    }
+  },
+  "cases": [
+    {
+      "id": "comparison_filters",
+      "yaml": "select_final:\n- - order_id\n  - order_id\n- - amount\n  - amount\ntables:\n- alias: ord\n  filter:\n  - status:equals:DONE\n  - country:not_equals:IT\n  - order_id:greater_than:1\n  - order_id:less_than:29\n  - amount:greater_than_equal:0\n  - amount:less_than_equal:100\n  name: orders\n",
+      "columns": [
+        "amount",
+        "order_id"
+      ],
+      "rows_dataframe": [
+        [
+          {
+            "decimal": "2.500000000"
+          },
+          {
+            "decimal": "16.000000000"
+          }
+        ],
+        [
+          {
+            "decimal": "2.500000000"
+          },
+          {
+            "decimal": "22.000000000"
+          }
+        ],
+        [
+          {
+            "decimal": "2.500000000"
+          },
+          {
+            "decimal": "4.000000000"
+          }
+        ]
+      ],
+      "duckdb_columns": [
+        "order_id",
+        "amount"
+      ],
+      "duckdb_types": [
+        "INTEGER",
+        "DECIMAL(12,2)"
+      ]
+    },
+    {
+      "id": "membership_ranges_groups",
+      "yaml": "select_final:\n- - order_id\n  - order_id\n- - amount\n  - amount\ntables:\n- alias: ord\n  filter_groups:\n  - - country:in:FR,DE\n    - amount:between:0,100\n  - - country:not_in:FR,DE\n    - amount:not_between:0,10\n  name: orders\n",
+      "columns": [
+        "amount",
+        "order_id"
+      ],
+      "rows_dataframe": [
+        [
+          {
+            "decimal": "-2.500000000"
+          },
+          {
+            "decimal": "3.000000000"
+          }
+        ],
+        [
+          {
+            "decimal": "-2.500000000"
+          },
+          {
+            "decimal": "9.000000000"
+          }
+        ],
+        [
+          {
+            "decimal": "0E-9"
+          },
+          {
+            "decimal": "2.000000000"
+          }
+        ],
+        [
+          {
+            "decimal": "0E-9"
+          },
+          {
+            "decimal": "26.000000000"
+          }
+        ],
+        [
+          {
+            "decimal": "10.250000000"
+          },
+          {
+            "decimal": "11.000000000"
+          }
+        ],
+        [
+          {
+            "decimal": "10.250000000"
+          },
+          {
+            "decimal": "17.000000000"
+          }
+        ],
+        [
+          {
+            "decimal": "10.250000000"
+          },
+          {
+            "decimal": "23.000000000"
+          }
+        ],
+        [
+          {
+            "decimal": "10.250000000"
+          },
+          {
+            "decimal": "29.000000000"
+          }
+        ],
+        [
+          {
+            "decimal": "100.000000000"
+          },
+          {
+            "decimal": "12.000000000"
+          }
+        ],
+        [
+          {
+            "decimal": "100.000000000"
+          },
+          {
+            "decimal": "18.000000000"
+          }
+        ],
+        [
+          {
+            "decimal": "100.000000000"
+          },
+          {
+            "decimal": "24.000000000"
+          }
+        ],
+        [
+          {
+            "decimal": "100.000000000"
+          },
+          {
+            "decimal": "6.000000000"
+          }
+        ],
+        [
+          {
+            "decimal": "2.500000000"
+          },
+          {
+            "decimal": "16.000000000"
+          }
+        ],
+        [
+          {
+            "decimal": "2.500000000"
+          },
+          {
+            "decimal": "22.000000000"
+          }
+        ]
+      ],
+      "duckdb_columns": [
+        "order_id",
+        "amount"
+      ],
+      "duckdb_types": [
+        "INTEGER",
+        "DECIMAL(12,2)"
+      ]
+    },
+    {
+      "id": "text_filters",
+      "yaml": "select_final:\n- - order_id\n  - order_id\n- - sku\n  - sku\ntables:\n- alias: ord\n  filter:\n  - sku:contains:123\n  - sku:not_contains:456\n  - sku:starts_with:AB\n  - sku:ends_with:X\n  - sku:like:AB%\n  - sku:not_like:CD%\n  name: orders\n",
+      "columns": [
+        "order_id",
+        "sku"
+      ],
+      "rows_dataframe": [
+        [
+          {
+            "decimal": "1.000000000"
+          },
+          "AB-123-X"
+        ],
+        [
+          {
+            "decimal": "10.000000000"
+          },
+          "AB-123-X"
+        ],
+        [
+          {
+            "decimal": "13.000000000"
+          },
+          "AB-123-X"
+        ],
+        [
+          {
+            "decimal": "16.000000000"
+          },
+          "AB-123-X"
+        ],
+        [
+          {
+            "decimal": "19.000000000"
+          },
+          "AB-123-X"
+        ],
+        [
+          {
+            "decimal": "22.000000000"
+          },
+          "AB-123-X"
+        ],
+        [
+          {
+            "decimal": "25.000000000"
+          },
+          "AB-123-X"
+        ],
+        [
+          {
+            "decimal": "28.000000000"
+          },
+          "AB-123-X"
+        ],
+        [
+          {
+            "decimal": "4.000000000"
+          },
+          "AB-123-X"
+        ],
+        [
+          {
+            "decimal": "7.000000000"
+          },
+          "AB-123-X"
+        ]
+      ],
+      "duckdb_columns": [
+        "order_id",
+        "sku"
+      ],
+      "duckdb_types": [
+        "INTEGER",
+        "VARCHAR"
+      ]
+    },
+    {
+      "id": "nulls_where_groups",
+      "yaml": "select_final:\n- - order_id\n  - order_id\n- - note\n  - note\ntables:\n- alias: ord\n  name: orders\n  quality_checks:\n    drop_nulls_in:\n    - amount\nwhere:\n- order_id:greater_than:2\nwhere_groups:\n- - note:is_null\n- - note:is_not_null\n  - country:equals:FR\n",
+      "columns": [
+        "note",
+        "order_id"
+      ],
+      "rows_dataframe": [
+        [
+          "  Mixed Case  ",
+          {
+            "decimal": "11.000000000"
+          }
+        ],
+        [
+          "  Mixed Case  ",
+          {
+            "decimal": "16.000000000"
+          }
+        ],
+        [
+          "  Mixed Case  ",
+          {
+            "decimal": "21.000000000"
+          }
+        ],
+        [
+          "  Mixed Case  ",
+          {
+            "decimal": "26.000000000"
+          }
+        ],
+        [
+          "  Mixed Case  ",
+          {
+            "decimal": "6.000000000"
+          }
+        ],
+        [
+          null,
+          {
+            "decimal": "18.000000000"
+          }
+        ],
+        [
+          null,
+          {
+            "decimal": "23.000000000"
+          }
+        ],
+        [
+          null,
+          {
+            "decimal": "28.000000000"
+          }
+        ],
+        [
+          null,
+          {
+            "decimal": "3.000000000"
+          }
+        ],
+        [
+          null,
+          {
+            "decimal": "8.000000000"
+          }
+        ]
+      ],
+      "duckdb_columns": [
+        "order_id",
+        "note"
+      ],
+      "duckdb_types": [
+        "INTEGER",
+        "VARCHAR"
+      ]
+    },
+    {
+      "id": "text_ops_fields",
+      "yaml": "select_final:\n- - order_id\n  - order_id\n- - note\n  - upper_note\n  - - upper\n- - note\n  - lower_note\n  - - lower\n- - note\n  - size\n  - - length\n- - note\n  - prefix\n  - - substring:1,2\n- - note\n  - middle\n  - - substring:4,3\ntables:\n- alias: ord\n  fields:\n  - - order_id\n    - order_id\n  - - note\n    - note\n    - - trim\n  name: orders\n",
+      "columns": [
+        "lower_note",
+        "middle",
+        "order_id",
+        "prefix",
+        "size",
+        "upper_note"
+      ],
+      "rows_dataframe": [
+        [
+          "abc",
+          "",
+          {
+            "decimal": "10.000000000"
+          },
+          "AB",
+          {
+            "decimal": "3.000000000"
+          },
+          "ABC"
+        ],
+        [
+          "abc",
+          "",
+          {
+            "decimal": "14.000000000"
+          },
+          "ab",
+          {
+            "decimal": "3.000000000"
+          },
+          "ABC"
+        ],
+        [
+          "abc",
+          "",
+          {
+            "decimal": "15.000000000"
+          },
+          "AB",
+          {
+            "decimal": "3.000000000"
+          },
+          "ABC"
+        ],
+        [
+          "abc",
+          "",
+          {
+            "decimal": "19.000000000"
+          },
+          "ab",
+          {
+            "decimal": "3.000000000"
+          },
+          "ABC"
+        ],
+        [
+          "abc",
+          "",
+          {
+            "decimal": "20.000000000"
+          },
+          "AB",
+          {
+            "decimal": "3.000000000"
+          },
+          "ABC"
+        ],
+        [
+          "abc",
+          "",
+          {
+            "decimal": "24.000000000"
+          },
+          "ab",
+          {
+            "decimal": "3.000000000"
+          },
+          "ABC"
+        ],
+        [
+          "abc",
+          "",
+          {
+            "decimal": "25.000000000"
+          },
+          "AB",
+          {
+            "decimal": "3.000000000"
+          },
+          "ABC"
+        ],
+        [
+          "abc",
+          "",
+          {
+            "decimal": "29.000000000"
+          },
+          "ab",
+          {
+            "decimal": "3.000000000"
+          },
+          "ABC"
+        ],
+        [
+          "abc",
+          "",
+          {
+            "decimal": "30.000000000"
+          },
+          "AB",
+          {
+            "decimal": "3.000000000"
+          },
+          "ABC"
+        ],
+        [
+          "abc",
+          "",
+          {
+            "decimal": "4.000000000"
+          },
+          "ab",
+          {
+            "decimal": "3.000000000"
+          },
+          "ABC"
+        ],
+        [
+          "abc",
+          "",
+          {
+            "decimal": "5.000000000"
+          },
+          "AB",
+          {
+            "decimal": "3.000000000"
+          },
+          "ABC"
+        ],
+        [
+          "abc",
+          "",
+          {
+            "decimal": "9.000000000"
+          },
+          "ab",
+          {
+            "decimal": "3.000000000"
+          },
+          "ABC"
+        ],
+        [
+          "mixed case",
+          "ed ",
+          {
+            "decimal": "1.000000000"
+          },
+          "Mi",
+          {
+            "decimal": "10.000000000"
+          },
+          "MIXED CASE"
+        ],
+        [
+          "mixed case",
+          "ed ",
+          {
+            "decimal": "11.000000000"
+          },
+          "Mi",
+          {
+            "decimal": "10.000000000"
+          },
+          "MIXED CASE"
+        ],
+        [
+          "mixed case",
+          "ed ",
+          {
+            "decimal": "16.000000000"
+          },
+          "Mi",
+          {
+            "decimal": "10.000000000"
+          },
+          "MIXED CASE"
+        ],
+        [
+          "mixed case",
+          "ed ",
+          {
+            "decimal": "21.000000000"
+          },
+          "Mi",
+          {
+            "decimal": "10.000000000"
+          },
+          "MIXED CASE"
+        ],
+        [
+          "mixed case",
+          "ed ",
+          {
+            "decimal": "26.000000000"
+          },
+          "Mi",
+          {
+            "decimal": "10.000000000"
+          },
+          "MIXED CASE"
+        ],
+        [
+          "mixed case",
+          "ed ",
+          {
+            "decimal": "6.000000000"
+          },
+          "Mi",
+          {
+            "decimal": "10.000000000"
+          },
+          "MIXED CASE"
+        ],
+        [
+          "zo\u00eb",
+          "",
+          {
+            "decimal": "12.000000000"
+          },
+          "Zo",
+          {
+            "decimal": "3.000000000"
+          },
+          "ZO\u00cb"
+        ],
+        [
+          "zo\u00eb",
+          "",
+          {
+            "decimal": "17.000000000"
+          },
+          "Zo",
+          {
+            "decimal": "3.000000000"
+          },
+          "ZO\u00cb"
+        ],
+        [
+          "zo\u00eb",
+          "",
+          {
+            "decimal": "2.000000000"
+          },
+          "Zo",
+          {
+            "decimal": "3.000000000"
+          },
+          "ZO\u00cb"
+        ],
+        [
+          "zo\u00eb",
+          "",
+          {
+            "decimal": "22.000000000"
+          },
+          "Zo",
+          {
+            "decimal": "3.000000000"
+          },
+          "ZO\u00cb"
+        ],
+        [
+          "zo\u00eb",
+          "",
+          {
+            "decimal": "27.000000000"
+          },
+          "Zo",
+          {
+            "decimal": "3.000000000"
+          },
+          "ZO\u00cb"
+        ],
+        [
+          "zo\u00eb",
+          "",
+          {
+            "decimal": "7.000000000"
+          },
+          "Zo",
+          {
+            "decimal": "3.000000000"
+          },
+          "ZO\u00cb"
+        ],
+        [
+          null,
+          null,
+          {
+            "decimal": "13.000000000"
+          },
+          null,
+          null,
+          null
+        ],
+        [
+          null,
+          null,
+          {
+            "decimal": "18.000000000"
+          },
+          null,
+          null,
+          null
+        ],
+        [
+          null,
+          null,
+          {
+            "decimal": "23.000000000"
+          },
+          null,
+          null,
+          null
+        ],
+        [
+          null,
+          null,
+          {
+            "decimal": "28.000000000"
+          },
+          null,
+          null,
+          null
+        ],
+        [
+          null,
+          null,
+          {
+            "decimal": "3.000000000"
+          },
+          null,
+          null,
+          null
+        ],
+        [
+          null,
+          null,
+          {
+            "decimal": "8.000000000"
+          },
+          null,
+          null,
+          null
+        ]
+      ],
+      "duckdb_columns": [
+        "order_id",
+        "upper_note",
+        "lower_note",
+        "size",
+        "prefix",
+        "middle"
+      ],
+      "duckdb_types": [
+        "INTEGER",
+        "VARCHAR",
+        "VARCHAR",
+        "BIGINT",
+        "VARCHAR",
+        "VARCHAR"
+      ]
+    },
+    {
+      "id": "numeric_ops",
+      "yaml": "select_final:\n- - order_id\n  - order_id\n- - unit_price\n  - rounded_2\n  - - round:2\n- - unit_price\n  - rounded_0\n  - - round:0\n- - amount\n  - absolute\n  - - abs\n- - amount\n  - ceiling\n  - - ceil\n- - amount\n  - filled\n  - - nvl:0\n- - amount\n  - coalesced\n  - - coalesce:0\ntables:\n- alias: ord\n  name: orders\n",
+      "columns": [
+        "absolute",
+        "ceiling",
+        "coalesced",
+        "filled",
+        "order_id",
+        "rounded_0",
+        "rounded_2"
+      ],
+      "rows_dataframe": [
+        [
+          {
+            "decimal": "0E-9"
+          },
+          {
+            "decimal": "0E-9"
+          },
+          {
+            "decimal": "0E-9"
+          },
+          {
+            "decimal": "0E-9"
+          },
+          {
+            "decimal": "14.000000000"
+          },
+          {
+            "decimal": "1.000000000"
+          },
+          {
+            "decimal": "0.500000000"
+          }
+        ],
+        [
+          {
+            "decimal": "0E-9"
+          },
+          {
+            "decimal": "0E-9"
+          },
+          {
+            "decimal": "0E-9"
+          },
+          {
+            "decimal": "0E-9"
+          },
+          {
+            "decimal": "2.000000000"
+          },
+          {
+            "decimal": "1.000000000"
+          },
+          {
+            "decimal": "0.500000000"
+          }
+        ],
+        [
+          {
+            "decimal": "0E-9"
+          },
+          {
+            "decimal": "0E-9"
+          },
+          {
+            "decimal": "0E-9"
+          },
+          {
+            "decimal": "0E-9"
+          },
+          {
+            "decimal": "20.000000000"
+          },
+          {
+            "decimal": "1.000000000"
+          },
+          {
+            "decimal": "0.500000000"
+          }
+        ],
+        [
+          {
+            "decimal": "0E-9"
+          },
+          {
+            "decimal": "0E-9"
+          },
+          {
+            "decimal": "0E-9"
+          },
+          {
+            "decimal": "0E-9"
+          },
+          {
+            "decimal": "26.000000000"
+          },
+          {
+            "decimal": "1.000000000"
+          },
+          {
+            "decimal": "0.500000000"
+          }
+        ],
+        [
+          {
+            "decimal": "0E-9"
+          },
+          {
+            "decimal": "0E-9"
+          },
+          {
+            "decimal": "0E-9"
+          },
+          {
+            "decimal": "0E-9"
+          },
+          {
+            "decimal": "8.000000000"
+          },
+          {
+            "decimal": "1.000000000"
+          },
+          {
+            "decimal": "0.500000000"
+          }
+        ],
+        [
+          {
+            "decimal": "10.250000000"
+          },
+          {
+            "decimal": "11.000000000"
+          },
+          {
+            "decimal": "10.250000000"
+          },
+          {
+            "decimal": "10.250000000"
+          },
+          {
+            "decimal": "11.000000000"
+          },
+          {
+            "decimal": "-3.000000000"
+          },
+          {
+            "decimal": "-2.500000000"
+          }
+        ],
+        [
+          {
+            "decimal": "10.250000000"
+          },
+          {
+            "decimal": "11.000000000"
+          },
+          {
+            "decimal": "10.250000000"
+          },
+          {
+            "decimal": "10.250000000"
+          },
+          {
+            "decimal": "17.000000000"
+          },
+          {
+            "decimal": "-3.000000000"
+          },
+          {
+            "decimal": "-2.500000000"
+          }
+        ],
+        [
+          {
+            "decimal": "10.250000000"
+          },
+          {
+            "decimal": "11.000000000"
+          },
+          {
+            "decimal": "10.250000000"
+          },
+          {
+            "decimal": "10.250000000"
+          },
+          {
+            "decimal": "23.000000000"
+          },
+          {
+            "decimal": "-3.000000000"
+          },
+          {
+            "decimal": "-2.500000000"
+          }
+        ],
+        [
+          {
+            "decimal": "10.250000000"
+          },
+          {
+            "decimal": "11.000000000"
+          },
+          {
+            "decimal": "10.250000000"
+          },
+          {
+            "decimal": "10.250000000"
+          },
+          {
+            "decimal": "29.000000000"
+          },
+          {
+            "decimal": "-3.000000000"
+          },
+          {
+            "decimal": "-2.500000000"
+          }
+        ],
+        [
+          {
+            "decimal": "10.250000000"
+          },
+          {
+            "decimal": "11.000000000"
+          },
+          {
+            "decimal": "10.250000000"
+          },
+          {
+            "decimal": "10.250000000"
+          },
+          {
+            "decimal": "5.000000000"
+          },
+          {
+            "decimal": "-3.000000000"
+          },
+          {
+            "decimal": "-2.500000000"
+          }
+        ],
+        [
+          {
+            "decimal": "100.000000000"
+          },
+          {
+            "decimal": "100.000000000"
+          },
+          {
+            "decimal": "100.000000000"
+          },
+          {
+            "decimal": "100.000000000"
+          },
+          {
+            "decimal": "12.000000000"
+          },
+          {
+            "decimal": "3.000000000"
+          },
+          {
+            "decimal": "2.700000000"
+          }
+        ],
+        [
+          {
+            "decimal": "100.000000000"
+          },
+          {
+            "decimal": "100.000000000"
+          },
+          {
+            "decimal": "100.000000000"
+          },
+          {
+            "decimal": "100.000000000"
+          },
+          {
+            "decimal": "18.000000000"
+          },
+          {
+            "decimal": "3.000000000"
+          },
+          {
+            "decimal": "2.700000000"
+          }
+        ],
+        [
+          {
+            "decimal": "100.000000000"
+          },
+          {
+            "decimal": "100.000000000"
+          },
+          {
+            "decimal": "100.000000000"
+          },
+          {
+            "decimal": "100.000000000"
+          },
+          {
+            "decimal": "24.000000000"
+          },
+          {
+            "decimal": "3.000000000"
+          },
+          {
+            "decimal": "2.700000000"
+          }
+        ],
+        [
+          {
+            "decimal": "100.000000000"
+          },
+          {
+            "decimal": "100.000000000"
+          },
+          {
+            "decimal": "100.000000000"
+          },
+          {
+            "decimal": "100.000000000"
+          },
+          {
+            "decimal": "30.000000000"
+          },
+          {
+            "decimal": "3.000000000"
+          },
+          {
+            "decimal": "2.700000000"
+          }
+        ],
+        [
+          {
+            "decimal": "100.000000000"
+          },
+          {
+            "decimal": "100.000000000"
+          },
+          {
+            "decimal": "100.000000000"
+          },
+          {
+            "decimal": "100.000000000"
+          },
+          {
+            "decimal": "6.000000000"
+          },
+          {
+            "decimal": "3.000000000"
+          },
+          {
+            "decimal": "2.700000000"
+          }
+        ],
+        [
+          {
+            "decimal": "2.500000000"
+          },
+          {
+            "decimal": "-2.000000000"
+          },
+          {
+            "decimal": "-2.500000000"
+          },
+          {
+            "decimal": "-2.500000000"
+          },
+          {
+            "decimal": "15.000000000"
+          },
+          {
+            "decimal": "2.000000000"
+          },
+          {
+            "decimal": "1.500000000"
+          }
+        ],
+        [
+          {
+            "decimal": "2.500000000"
+          },
+          {
+            "decimal": "-2.000000000"
+          },
+          {
+            "decimal": "-2.500000000"
+          },
+          {
+            "decimal": "-2.500000000"
+          },
+          {
+            "decimal": "21.000000000"
+          },
+          {
+            "decimal": "2.000000000"
+          },
+          {
+            "decimal": "1.500000000"
+          }
+        ],
+        [
+          {
+            "decimal": "2.500000000"
+          },
+          {
+            "decimal": "-2.000000000"
+          },
+          {
+            "decimal": "-2.500000000"
+          },
+          {
+            "decimal": "-2.500000000"
+          },
+          {
+            "decimal": "27.000000000"
+          },
+          {
+            "decimal": "2.000000000"
+          },
+          {
+            "decimal": "1.500000000"
+          }
+        ],
+        [
+          {
+            "decimal": "2.500000000"
+          },
+          {
+            "decimal": "-2.000000000"
+          },
+          {
+            "decimal": "-2.500000000"
+          },
+          {
+            "decimal": "-2.500000000"
+          },
+          {
+            "decimal": "3.000000000"
+          },
+          {
+            "decimal": "2.000000000"
+          },
+          {
+            "decimal": "1.500000000"
+          }
+        ],
+        [
+          {
+            "decimal": "2.500000000"
+          },
+          {
+            "decimal": "-2.000000000"
+          },
+          {
+            "decimal": "-2.500000000"
+          },
+          {
+            "decimal": "-2.500000000"
+          },
+          {
+            "decimal": "9.000000000"
+          },
+          {
+            "decimal": "2.000000000"
+          },
+          {
+            "decimal": "1.500000000"
+          }
+        ],
+        [
+          {
+            "decimal": "2.500000000"
+          },
+          {
+            "decimal": "3.000000000"
+          },
+          {
+            "decimal": "2.500000000"
+          },
+          {
+            "decimal": "2.500000000"
+          },
+          {
+            "decimal": "10.000000000"
+          },
+          {
+            "decimal": "3.000000000"
+          },
+          {
+            "decimal": "2.500000000"
+          }
+        ],
+        [
+          {
+            "decimal": "2.500000000"
+          },
+          {
+            "decimal": "3.000000000"
+          },
+          {
+            "decimal": "2.500000000"
+          },
+          {
+            "decimal": "2.500000000"
+          },
+          {
+            "decimal": "16.000000000"
+          },
+          {
+            "decimal": "3.000000000"
+          },
+          {
+            "decimal": "2.500000000"
+          }
+        ],
+        [
+          {
+            "decimal": "2.500000000"
+          },
+          {
+            "decimal": "3.000000000"
+          },
+          {
+            "decimal": "2.500000000"
+          },
+          {
+            "decimal": "2.500000000"
+          },
+          {
+            "decimal": "22.000000000"
+          },
+          {
+            "decimal": "3.000000000"
+          },
+          {
+            "decimal": "2.500000000"
+          }
+        ],
+        [
+          {
+            "decimal": "2.500000000"
+          },
+          {
+            "decimal": "3.000000000"
+          },
+          {
+            "decimal": "2.500000000"
+          },
+          {
+            "decimal": "2.500000000"
+          },
+          {
+            "decimal": "28.000000000"
+          },
+          {
+            "decimal": "3.000000000"
+          },
+          {
+            "decimal": "2.500000000"
+          }
+        ],
+        [
+          {
+            "decimal": "2.500000000"
+          },
+          {
+            "decimal": "3.000000000"
+          },
+          {
+            "decimal": "2.500000000"
+          },
+          {
+            "decimal": "2.500000000"
+          },
+          {
+            "decimal": "4.000000000"
+          },
+          {
+            "decimal": "3.000000000"
+          },
+          {
+            "decimal": "2.500000000"
+          }
+        ],
+        [
+          null,
+          null,
+          {
+            "decimal": "0E-9"
+          },
+          {
+            "decimal": "0E-9"
+          },
+          {
+            "decimal": "1.000000000"
+          },
+          {
+            "decimal": "3.000000000"
+          },
+          {
+            "decimal": "2.680000000"
+          }
+        ],
+        [
+          null,
+          null,
+          {
+            "decimal": "0E-9"
+          },
+          {
+            "decimal": "0E-9"
+          },
+          {
+            "decimal": "13.000000000"
+          },
+          {
+            "decimal": "3.000000000"
+          },
+          {
+            "decimal": "2.680000000"
+          }
+        ],
+        [
+          null,
+          null,
+          {
+            "decimal": "0E-9"
+          },
+          {
+            "decimal": "0E-9"
+          },
+          {
+            "decimal": "19.000000000"
+          },
+          {
+            "decimal": "3.000000000"
+          },
+          {
+            "decimal": "2.680000000"
+          }
+        ],
+        [
+          null,
+          null,
+          {
+            "decimal": "0E-9"
+          },
+          {
+            "decimal": "0E-9"
+          },
+          {
+            "decimal": "25.000000000"
+          },
+          {
+            "decimal": "3.000000000"
+          },
+          {
+            "decimal": "2.680000000"
+          }
+        ],
+        [
+          null,
+          null,
+          {
+            "decimal": "0E-9"
+          },
+          {
+            "decimal": "0E-9"
+          },
+          {
+            "decimal": "7.000000000"
+          },
+          {
+            "decimal": "3.000000000"
+          },
+          {
+            "decimal": "2.680000000"
+          }
+        ]
+      ],
+      "duckdb_columns": [
+        "order_id",
+        "rounded_2",
+        "rounded_0",
+        "absolute",
+        "ceiling",
+        "filled",
+        "coalesced"
+      ],
+      "duckdb_types": [
+        "INTEGER",
+        "DOUBLE",
+        "DOUBLE",
+        "DECIMAL(12,2)",
+        "DECIMAL(12,0)",
+        "DECIMAL(12,2)",
+        "DECIMAL(12,2)"
+      ]
+    },
+    {
+      "id": "bounded_casts",
+      "yaml": "select_final:\n- - numeric_text\n  - number\n  - - cast:double\n- - order_id\n  - text\n  - - cast:string\n- - amount\n  - double_amount\n  - - cast:double\ntables:\n- alias: ord\n  fields:\n  - - order_id\n    - order_id\n  - - order_id\n    - numeric_text\n    - - cast:string\n  - - amount\n    - amount\n  name: orders\n",
+      "columns": [
+        "double_amount",
+        "number",
+        "text"
+      ],
+      "rows_dataframe": [
+        [
+          {
+            "decimal": "-2.500000000"
+          },
+          {
+            "decimal": "15.000000000"
+          },
+          "15"
+        ],
+        [
+          {
+            "decimal": "-2.500000000"
+          },
+          {
+            "decimal": "21.000000000"
+          },
+          "21"
+        ],
+        [
+          {
+            "decimal": "-2.500000000"
+          },
+          {
+            "decimal": "27.000000000"
+          },
+          "27"
+        ],
+        [
+          {
+            "decimal": "-2.500000000"
+          },
+          {
+            "decimal": "3.000000000"
+          },
+          "3"
+        ],
+        [
+          {
+            "decimal": "-2.500000000"
+          },
+          {
+            "decimal": "9.000000000"
+          },
+          "9"
+        ],
+        [
+          {
+            "decimal": "0E-9"
+          },
+          {
+            "decimal": "14.000000000"
+          },
+          "14"
+        ],
+        [
+          {
+            "decimal": "0E-9"
+          },
+          {
+            "decimal": "2.000000000"
+          },
+          "2"
+        ],
+        [
+          {
+            "decimal": "0E-9"
+          },
+          {
+            "decimal": "20.000000000"
+          },
+          "20"
+        ],
+        [
+          {
+            "decimal": "0E-9"
+          },
+          {
+            "decimal": "26.000000000"
+          },
+          "26"
+        ],
+        [
+          {
+            "decimal": "0E-9"
+          },
+          {
+            "decimal": "8.000000000"
+          },
+          "8"
+        ],
+        [
+          {
+            "decimal": "10.250000000"
+          },
+          {
+            "decimal": "11.000000000"
+          },
+          "11"
+        ],
+        [
+          {
+            "decimal": "10.250000000"
+          },
+          {
+            "decimal": "17.000000000"
+          },
+          "17"
+        ],
+        [
+          {
+            "decimal": "10.250000000"
+          },
+          {
+            "decimal": "23.000000000"
+          },
+          "23"
+        ],
+        [
+          {
+            "decimal": "10.250000000"
+          },
+          {
+            "decimal": "29.000000000"
+          },
+          "29"
+        ],
+        [
+          {
+            "decimal": "10.250000000"
+          },
+          {
+            "decimal": "5.000000000"
+          },
+          "5"
+        ],
+        [
+          {
+            "decimal": "100.000000000"
+          },
+          {
+            "decimal": "12.000000000"
+          },
+          "12"
+        ],
+        [
+          {
+            "decimal": "100.000000000"
+          },
+          {
+            "decimal": "18.000000000"
+          },
+          "18"
+        ],
+        [
+          {
+            "decimal": "100.000000000"
+          },
+          {
+            "decimal": "24.000000000"
+          },
+          "24"
+        ],
+        [
+          {
+            "decimal": "100.000000000"
+          },
+          {
+            "decimal": "30.000000000"
+          },
+          "30"
+        ],
+        [
+          {
+            "decimal": "100.000000000"
+          },
+          {
+            "decimal": "6.000000000"
+          },
+          "6"
+        ],
+        [
+          {
+            "decimal": "2.500000000"
+          },
+          {
+            "decimal": "10.000000000"
+          },
+          "10"
+        ],
+        [
+          {
+            "decimal": "2.500000000"
+          },
+          {
+            "decimal": "16.000000000"
+          },
+          "16"
+        ],
+        [
+          {
+            "decimal": "2.500000000"
+          },
+          {
+            "decimal": "22.000000000"
+          },
+          "22"
+        ],
+        [
+          {
+            "decimal": "2.500000000"
+          },
+          {
+            "decimal": "28.000000000"
+          },
+          "28"
+        ],
+        [
+          {
+            "decimal": "2.500000000"
+          },
+          {
+            "decimal": "4.000000000"
+          },
+          "4"
+        ],
+        [
+          null,
+          {
+            "decimal": "1.000000000"
+          },
+          "1"
+        ],
+        [
+          null,
+          {
+            "decimal": "13.000000000"
+          },
+          "13"
+        ],
+        [
+          null,
+          {
+            "decimal": "19.000000000"
+          },
+          "19"
+        ],
+        [
+          null,
+          {
+            "decimal": "25.000000000"
+          },
+          "25"
+        ],
+        [
+          null,
+          {
+            "decimal": "7.000000000"
+          },
+          "7"
+        ]
+      ],
+      "duckdb_columns": [
+        "number",
+        "text",
+        "double_amount"
+      ],
+      "duckdb_types": [
+        "DOUBLE",
+        "VARCHAR",
+        "DOUBLE"
+      ]
+    },
+    {
+      "id": "split_literal",
+      "yaml": "select_final:\n- - order_id\n  - order_id\n- - sku\n  - prefix\n  - - split:-,0\n- - sku\n  - number\n  - - split:-,1\ntables:\n- alias: ord\n  name: orders\n",
+      "columns": [
+        "number",
+        "order_id",
+        "prefix"
+      ],
+      "rows_dataframe": [
+        [
+          "123",
+          {
+            "decimal": "1.000000000"
+          },
+          "AB"
+        ],
+        [
+          "123",
+          {
+            "decimal": "10.000000000"
+          },
+          "AB"
+        ],
+        [
+          "123",
+          {
+            "decimal": "13.000000000"
+          },
+          "AB"
+        ],
+        [
+          "123",
+          {
+            "decimal": "16.000000000"
+          },
+          "AB"
+        ],
+        [
+          "123",
+          {
+            "decimal": "19.000000000"
+          },
+          "AB"
+        ],
+        [
+          "123",
+          {
+            "decimal": "22.000000000"
+          },
+          "AB"
+        ],
+        [
+          "123",
+          {
+            "decimal": "25.000000000"
+          },
+          "AB"
+        ],
+        [
+          "123",
+          {
+            "decimal": "28.000000000"
+          },
+          "AB"
+        ],
+        [
+          "123",
+          {
+            "decimal": "4.000000000"
+          },
+          "AB"
+        ],
+        [
+          "123",
+          {
+            "decimal": "7.000000000"
+          },
+          "AB"
+        ],
+        [
+          "456",
+          {
+            "decimal": "11.000000000"
+          },
+          "CD"
+        ],
+        [
+          "456",
+          {
+            "decimal": "14.000000000"
+          },
+          "CD"
+        ],
+        [
+          "456",
+          {
+            "decimal": "17.000000000"
+          },
+          "CD"
+        ],
+        [
+          "456",
+          {
+            "decimal": "2.000000000"
+          },
+          "CD"
+        ],
+        [
+          "456",
+          {
+            "decimal": "20.000000000"
+          },
+          "CD"
+        ],
+        [
+          "456",
+          {
+            "decimal": "23.000000000"
+          },
+          "CD"
+        ],
+        [
+          "456",
+          {
+            "decimal": "26.000000000"
+          },
+          "CD"
+        ],
+        [
+          "456",
+          {
+            "decimal": "29.000000000"
+          },
+          "CD"
+        ],
+        [
+          "456",
+          {
+            "decimal": "5.000000000"
+          },
+          "CD"
+        ],
+        [
+          "456",
+          {
+            "decimal": "8.000000000"
+          },
+          "CD"
+        ],
+        [
+          "789",
+          {
+            "decimal": "12.000000000"
+          },
+          "EF"
+        ],
+        [
+          "789",
+          {
+            "decimal": "15.000000000"
+          },
+          "EF"
+        ],
+        [
+          "789",
+          {
+            "decimal": "18.000000000"
+          },
+          "EF"
+        ],
+        [
+          "789",
+          {
+            "decimal": "21.000000000"
+          },
+          "EF"
+        ],
+        [
+          "789",
+          {
+            "decimal": "24.000000000"
+          },
+          "EF"
+        ],
+        [
+          "789",
+          {
+            "decimal": "27.000000000"
+          },
+          "EF"
+        ],
+        [
+          "789",
+          {
+            "decimal": "3.000000000"
+          },
+          "EF"
+        ],
+        [
+          "789",
+          {
+            "decimal": "30.000000000"
+          },
+          "EF"
+        ],
+        [
+          "789",
+          {
+            "decimal": "6.000000000"
+          },
+          "EF"
+        ],
+        [
+          "789",
+          {
+            "decimal": "9.000000000"
+          },
+          "EF"
+        ]
+      ],
+      "duckdb_columns": [
+        "order_id",
+        "prefix",
+        "number"
+      ],
+      "duckdb_types": [
+        "INTEGER",
+        "VARCHAR",
+        "VARCHAR"
+      ]
+    },
+    {
+      "id": "date_formats",
+      "yaml": "select_final:\n- - order_id\n  - order_id\n- - order_date\n  - original\n- - order_date_text\n  - iso_date\n  - - to_date:yyyy-MM-dd\n- - order_date_fr\n  - fr_date\n  - - to_date:dd/MM/yyyy\ntables:\n- alias: ord\n  name: orders\n",
+      "columns": [
+        "fr_date",
+        "iso_date",
+        "order_id",
+        "original"
+      ],
+      "rows_dataframe": [
+        [
+          "2026-01-01",
+          "2026-01-01",
+          {
+            "decimal": "1.000000000"
+          },
+          "2026-01-01"
+        ],
+        [
+          "2026-01-02",
+          "2026-01-02",
+          {
+            "decimal": "2.000000000"
+          },
+          "2026-01-02"
+        ],
+        [
+          "2026-01-03",
+          "2026-01-03",
+          {
+            "decimal": "3.000000000"
+          },
+          "2026-01-03"
+        ],
+        [
+          "2026-01-04",
+          "2026-01-04",
+          {
+            "decimal": "4.000000000"
+          },
+          "2026-01-04"
+        ],
+        [
+          "2026-01-05",
+          "2026-01-05",
+          {
+            "decimal": "5.000000000"
+          },
+          "2026-01-05"
+        ],
+        [
+          "2026-01-06",
+          "2026-01-06",
+          {
+            "decimal": "6.000000000"
+          },
+          "2026-01-06"
+        ],
+        [
+          "2026-01-08",
+          "2026-01-08",
+          {
+            "decimal": "8.000000000"
+          },
+          "2026-01-08"
+        ],
+        [
+          "2026-01-09",
+          "2026-01-09",
+          {
+            "decimal": "9.000000000"
+          },
+          "2026-01-09"
+        ],
+        [
+          "2026-01-10",
+          "2026-01-10",
+          {
+            "decimal": "10.000000000"
+          },
+          "2026-01-10"
+        ],
+        [
+          "2026-01-11",
+          "2026-01-11",
+          {
+            "decimal": "11.000000000"
+          },
+          "2026-01-11"
+        ],
+        [
+          "2026-01-12",
+          "2026-01-12",
+          {
+            "decimal": "12.000000000"
+          },
+          "2026-01-12"
+        ],
+        [
+          "2026-01-13",
+          "2026-01-13",
+          {
+            "decimal": "13.000000000"
+          },
+          "2026-01-13"
+        ],
+        [
+          "2026-01-15",
+          "2026-01-15",
+          {
+            "decimal": "15.000000000"
+          },
+          "2026-01-15"
+        ],
+        [
+          "2026-01-16",
+          "2026-01-16",
+          {
+            "decimal": "16.000000000"
+          },
+          "2026-01-16"
+        ],
+        [
+          "2026-01-17",
+          "2026-01-17",
+          {
+            "decimal": "17.000000000"
+          },
+          "2026-01-17"
+        ],
+        [
+          "2026-01-18",
+          "2026-01-18",
+          {
+            "decimal": "18.000000000"
+          },
+          "2026-01-18"
+        ],
+        [
+          "2026-01-19",
+          "2026-01-19",
+          {
+            "decimal": "19.000000000"
+          },
+          "2026-01-19"
+        ],
+        [
+          "2026-01-20",
+          "2026-01-20",
+          {
+            "decimal": "20.000000000"
+          },
+          "2026-01-20"
+        ],
+        [
+          "2026-01-22",
+          "2026-01-22",
+          {
+            "decimal": "22.000000000"
+          },
+          "2026-01-22"
+        ],
+        [
+          "2026-01-23",
+          "2026-01-23",
+          {
+            "decimal": "23.000000000"
+          },
+          "2026-01-23"
+        ],
+        [
+          "2026-01-24",
+          "2026-01-24",
+          {
+            "decimal": "24.000000000"
+          },
+          "2026-01-24"
+        ],
+        [
+          "2026-01-25",
+          "2026-01-25",
+          {
+            "decimal": "25.000000000"
+          },
+          "2026-01-25"
+        ],
+        [
+          "2026-01-26",
+          "2026-01-26",
+          {
+            "decimal": "26.000000000"
+          },
+          "2026-01-26"
+        ],
+        [
+          "2026-01-27",
+          "2026-01-27",
+          {
+            "decimal": "27.000000000"
+          },
+          "2026-01-27"
+        ],
+        [
+          "2026-01-29",
+          "2026-01-29",
+          {
+            "decimal": "29.000000000"
+          },
+          "2026-01-29"
+        ],
+        [
+          "2026-01-30",
+          "2026-01-30",
+          {
+            "decimal": "30.000000000"
+          },
+          "2026-01-30"
+        ],
+        [
+          null,
+          null,
+          {
+            "decimal": "14.000000000"
+          },
+          null
+        ],
+        [
+          null,
+          null,
+          {
+            "decimal": "21.000000000"
+          },
+          null
+        ],
+        [
+          null,
+          null,
+          {
+            "decimal": "28.000000000"
+          },
+          null
+        ],
+        [
+          null,
+          null,
+          {
+            "decimal": "7.000000000"
+          },
+          null
+        ]
+      ],
+      "duckdb_columns": [
+        "order_id",
+        "original",
+        "iso_date",
+        "fr_date"
+      ],
+      "duckdb_types": [
+        "INTEGER",
+        "DATE",
+        "DATE",
+        "DATE"
+      ]
+    },
+    {
+      "id": "conditional_compact",
+      "yaml": "select_final:\n- - order_id\n  - order_id\n- - amount\n  - magnitude\n  - - when:less_than:0\n    - then:abs\n    - else:col:amount\n- - note\n  - label\n  - - when:is_not_null\n    - then:upper\n    - else:lit:missing\ntables:\n- alias: ord\n  name: orders\n",
+      "columns": [
+        "label",
+        "magnitude",
+        "order_id"
+      ],
+      "rows_dataframe": [
+        [
+          "  MIXED CASE  ",
+          {
+            "decimal": "0E-9"
+          },
+          {
+            "decimal": "26.000000000"
+          }
+        ],
+        [
+          "  MIXED CASE  ",
+          {
+            "decimal": "10.250000000"
+          },
+          {
+            "decimal": "11.000000000"
+          }
+        ],
+        [
+          "  MIXED CASE  ",
+          {
+            "decimal": "100.000000000"
+          },
+          {
+            "decimal": "6.000000000"
+          }
+        ],
+        [
+          "  MIXED CASE  ",
+          {
+            "decimal": "2.500000000"
+          },
+          {
+            "decimal": "16.000000000"
+          }
+        ],
+        [
+          "  MIXED CASE  ",
+          {
+            "decimal": "2.500000000"
+          },
+          {
+            "decimal": "21.000000000"
+          }
+        ],
+        [
+          "  MIXED CASE  ",
+          null,
+          {
+            "decimal": "1.000000000"
+          }
+        ],
+        [
+          " ABC ",
+          {
+            "decimal": "0E-9"
+          },
+          {
+            "decimal": "20.000000000"
+          }
+        ],
+        [
+          " ABC ",
+          {
+            "decimal": "10.250000000"
+          },
+          {
+            "decimal": "5.000000000"
+          }
+        ],
+        [
+          " ABC ",
+          {
+            "decimal": "100.000000000"
+          },
+          {
+            "decimal": "30.000000000"
+          }
+        ],
+        [
+          " ABC ",
+          {
+            "decimal": "2.500000000"
+          },
+          {
+            "decimal": "10.000000000"
+          }
+        ],
+        [
+          " ABC ",
+          {
+            "decimal": "2.500000000"
+          },
+          {
+            "decimal": "15.000000000"
+          }
+        ],
+        [
+          " ABC ",
+          null,
+          {
+            "decimal": "25.000000000"
+          }
+        ],
+        [
+          "ABC",
+          {
+            "decimal": "0E-9"
+          },
+          {
+            "decimal": "14.000000000"
+          }
+        ],
+        [
+          "ABC",
+          {
+            "decimal": "10.250000000"
+          },
+          {
+            "decimal": "29.000000000"
+          }
+        ],
+        [
+          "ABC",
+          {
+            "decimal": "100.000000000"
+          },
+          {
+            "decimal": "24.000000000"
+          }
+        ],
+        [
+          "ABC",
+          {
+            "decimal": "2.500000000"
+          },
+          {
+            "decimal": "4.000000000"
+          }
+        ],
+        [
+          "ABC",
+          {
+            "decimal": "2.500000000"
+          },
+          {
+            "decimal": "9.000000000"
+          }
+        ],
+        [
+          "ABC",
+          null,
+          {
+            "decimal": "19.000000000"
+          }
+        ],
+        [
+          "ZO\u00cb",
+          {
+            "decimal": "0E-9"
+          },
+          {
+            "decimal": "2.000000000"
+          }
+        ],
+        [
+          "ZO\u00cb",
+          {
+            "decimal": "10.250000000"
+          },
+          {
+            "decimal": "17.000000000"
+          }
+        ],
+        [
+          "ZO\u00cb",
+          {
+            "decimal": "100.000000000"
+          },
+          {
+            "decimal": "12.000000000"
+          }
+        ],
+        [
+          "ZO\u00cb",
+          {
+            "decimal": "2.500000000"
+          },
+          {
+            "decimal": "22.000000000"
+          }
+        ],
+        [
+          "ZO\u00cb",
+          {
+            "decimal": "2.500000000"
+          },
+          {
+            "decimal": "27.000000000"
+          }
+        ],
+        [
+          "ZO\u00cb",
+          null,
+          {
+            "decimal": "7.000000000"
+          }
+        ],
+        [
+          "missing",
+          {
+            "decimal": "0E-9"
+          },
+          {
+            "decimal": "8.000000000"
+          }
+        ],
+        [
+          "missing",
+          {
+            "decimal": "10.250000000"
+          },
+          {
+            "decimal": "23.000000000"
+          }
+        ],
+        [
+          "missing",
+          {
+            "decimal": "100.000000000"
+          },
+          {
+            "decimal": "18.000000000"
+          }
+        ],
+        [
+          "missing",
+          {
+            "decimal": "2.500000000"
+          },
+          {
+            "decimal": "28.000000000"
+          }
+        ],
+        [
+          "missing",
+          {
+            "decimal": "2.500000000"
+          },
+          {
+            "decimal": "3.000000000"
+          }
+        ],
+        [
+          "missing",
+          null,
+          {
+            "decimal": "13.000000000"
+          }
+        ]
+      ],
+      "duckdb_columns": [
+        "order_id",
+        "magnitude",
+        "label"
+      ],
+      "duckdb_types": [
+        "INTEGER",
+        "DECIMAL(12,2)",
+        "VARCHAR"
+      ]
+    },
+    {
+      "id": "conditional_mapping_add_columns",
+      "yaml": "add_columns:\n- ops:\n  - then: round:2\n    when: greater_than:0\n  - else: lit:0\n  source: unit_price\n  target: rounded\n- ops:\n  - then: lower\n    when: is_not_null\n  - else: lit:missing\n  source: note\n  target: label\nkeep_all_columns: true\ntables:\n- alias: ord\n  name: orders\n",
+      "columns": [
+        "amount",
+        "country",
+        "customer_id",
+        "label",
+        "note",
+        "order_date",
+        "order_date_fr",
+        "order_date_text",
+        "order_id",
+        "rounded",
+        "sku",
+        "status",
+        "unit_price"
+      ],
+      "rows_dataframe": [
+        [
+          {
+            "decimal": "-2.500000000"
+          },
+          "DE",
+          {
+            "decimal": "6.000000000"
+          },
+          "zo\u00eb",
+          "Zo\u00eb",
+          "2026-01-27",
+          "27/01/2026",
+          "2026-01-27",
+          {
+            "decimal": "27.000000000"
+          },
+          {
+            "decimal": "1.500000000"
+          },
+          "EF-789-Z",
+          "CANCELLED",
+          {
+            "decimal": "1.500000000"
+          }
+        ],
+        [
+          {
+            "decimal": "-2.500000000"
+          },
+          "ES",
+          {
+            "decimal": "8.000000000"
+          },
+          "abc",
+          "abc",
+          "2026-01-09",
+          "09/01/2026",
+          "2026-01-09",
+          {
+            "decimal": "9.000000000"
+          },
+          {
+            "decimal": "1.500000000"
+          },
+          "EF-789-Z",
+          "CANCELLED",
+          {
+            "decimal": "1.500000000"
+          }
+        ],
+        [
+          {
+            "decimal": "-2.500000000"
+          },
+          "FR",
+          null,
+          "  mixed case  ",
+          "  Mixed Case  ",
+          null,
+          null,
+          null,
+          {
+            "decimal": "21.000000000"
+          },
+          {
+            "decimal": "1.500000000"
+          },
+          "EF-789-Z",
+          "CANCELLED",
+          {
+            "decimal": "1.500000000"
+          }
+        ],
+        [
+          {
+            "decimal": "-2.500000000"
+          },
+          "IT",
+          {
+            "decimal": "2.000000000"
+          },
+          "missing",
+          null,
+          "2026-01-03",
+          "03/01/2026",
+          "2026-01-03",
+          {
+            "decimal": "3.000000000"
+          },
+          {
+            "decimal": "1.500000000"
+          },
+          "EF-789-Z",
+          "CANCELLED",
+          {
+            "decimal": "1.500000000"
+          }
+        ],
+        [
+          {
+            "decimal": "-2.500000000"
+          },
+          null,
+          {
+            "decimal": "4.000000000"
+          },
+          " abc ",
+          " ABC ",
+          "2026-01-15",
+          "15/01/2026",
+          "2026-01-15",
+          {
+            "decimal": "15.000000000"
+          },
+          {
+            "decimal": "1.500000000"
+          },
+          "EF-789-Z",
+          "CANCELLED",
+          {
+            "decimal": "1.500000000"
+          }
+        ],
+        [
+          {
+            "decimal": "0E-9"
+          },
+          "DE",
+          {
+            "decimal": "1.000000000"
+          },
+          "zo\u00eb",
+          "Zo\u00eb",
+          "2026-01-02",
+          "02/01/2026",
+          "2026-01-02",
+          {
+            "decimal": "2.000000000"
+          },
+          {
+            "decimal": "0.500000000"
+          },
+          "CD-456-Y",
+          "PENDING",
+          {
+            "decimal": "0.500000000"
+          }
+        ],
+        [
+          {
+            "decimal": "0E-9"
+          },
+          "ES",
+          {
+            "decimal": "3.000000000"
+          },
+          "abc",
+          "abc",
+          null,
+          null,
+          null,
+          {
+            "decimal": "14.000000000"
+          },
+          {
+            "decimal": "0.500000000"
+          },
+          "CD-456-Y",
+          "PENDING",
+          {
+            "decimal": "0.500000000"
+          }
+        ],
+        [
+          {
+            "decimal": "0E-9"
+          },
+          "FR",
+          {
+            "decimal": "5.000000000"
+          },
+          "  mixed case  ",
+          "  Mixed Case  ",
+          "2026-01-26",
+          "26/01/2026",
+          "2026-01-26",
+          {
+            "decimal": "26.000000000"
+          },
+          {
+            "decimal": "0.500000000"
+          },
+          "CD-456-Y",
+          "PENDING",
+          {
+            "decimal": "0.500000000"
+          }
+        ],
+        [
+          {
+            "decimal": "0E-9"
+          },
+          "IT",
+          {
+            "decimal": "7.000000000"
+          },
+          "missing",
+          null,
+          "2026-01-08",
+          "08/01/2026",
+          "2026-01-08",
+          {
+            "decimal": "8.000000000"
+          },
+          {
+            "decimal": "0.500000000"
+          },
+          "CD-456-Y",
+          "PENDING",
+          {
+            "decimal": "0.500000000"
+          }
+        ],
+        [
+          {
+            "decimal": "0E-9"
+          },
+          null,
+          {
+            "decimal": "99.000000000"
+          },
+          " abc ",
+          " ABC ",
+          "2026-01-20",
+          "20/01/2026",
+          "2026-01-20",
+          {
+            "decimal": "20.000000000"
+          },
+          {
+            "decimal": "0.500000000"
+          },
+          "CD-456-Y",
+          "PENDING",
+          {
+            "decimal": "0.500000000"
+          }
+        ],
+        [
+          {
+            "decimal": "10.250000000"
+          },
+          "DE",
+          {
+            "decimal": "6.000000000"
+          },
+          "zo\u00eb",
+          "Zo\u00eb",
+          "2026-01-17",
+          "17/01/2026",
+          "2026-01-17",
+          {
+            "decimal": "17.000000000"
+          },
+          {
+            "decimal": "0E-9"
+          },
+          "CD-456-Y",
+          "PENDING",
+          {
+            "decimal": "-2.500000000"
+          }
+        ],
+        [
+          {
+            "decimal": "10.250000000"
+          },
+          "ES",
+          {
+            "decimal": "8.000000000"
+          },
+          "abc",
+          "abc",
+          "2026-01-29",
+          "29/01/2026",
+          "2026-01-29",
+          {
+            "decimal": "29.000000000"
+          },
+          {
+            "decimal": "0E-9"
+          },
+          "CD-456-Y",
+          "PENDING",
+          {
+            "decimal": "-2.500000000"
+          }
+        ],
+        [
+          {
+            "decimal": "10.250000000"
+          },
+          "FR",
+          null,
+          "  mixed case  ",
+          "  Mixed Case  ",
+          "2026-01-11",
+          "11/01/2026",
+          "2026-01-11",
+          {
+            "decimal": "11.000000000"
+          },
+          {
+            "decimal": "0E-9"
+          },
+          "CD-456-Y",
+          "PENDING",
+          {
+            "decimal": "-2.500000000"
+          }
+        ],
+        [
+          {
+            "decimal": "10.250000000"
+          },
+          "IT",
+          {
+            "decimal": "2.000000000"
+          },
+          "missing",
+          null,
+          "2026-01-23",
+          "23/01/2026",
+          "2026-01-23",
+          {
+            "decimal": "23.000000000"
+          },
+          {
+            "decimal": "0E-9"
+          },
+          "CD-456-Y",
+          "PENDING",
+          {
+            "decimal": "-2.500000000"
+          }
+        ],
+        [
+          {
+            "decimal": "10.250000000"
+          },
+          null,
+          {
+            "decimal": "4.000000000"
+          },
+          " abc ",
+          " ABC ",
+          "2026-01-05",
+          "05/01/2026",
+          "2026-01-05",
+          {
+            "decimal": "5.000000000"
+          },
+          {
+            "decimal": "0E-9"
+          },
+          "CD-456-Y",
+          "PENDING",
+          {
+            "decimal": "-2.500000000"
+          }
+        ],
+        [
+          {
+            "decimal": "100.000000000"
+          },
+          "DE",
+          {
+            "decimal": "1.000000000"
+          },
+          "zo\u00eb",
+          "Zo\u00eb",
+          "2026-01-12",
+          "12/01/2026",
+          "2026-01-12",
+          {
+            "decimal": "12.000000000"
+          },
+          {
+            "decimal": "2.700000000"
+          },
+          "EF-789-Z",
+          "CANCELLED",
+          {
+            "decimal": "2.700000000"
+          }
+        ],
+        [
+          {
+            "decimal": "100.000000000"
+          },
+          "ES",
+          {
+            "decimal": "3.000000000"
+          },
+          "abc",
+          "abc",
+          "2026-01-24",
+          "24/01/2026",
+          "2026-01-24",
+          {
+            "decimal": "24.000000000"
+          },
+          {
+            "decimal": "2.700000000"
+          },
+          "EF-789-Z",
+          "CANCELLED",
+          {
+            "decimal": "2.700000000"
+          }
+        ],
+        [
+          {
+            "decimal": "100.000000000"
+          },
+          "FR",
+          {
+            "decimal": "5.000000000"
+          },
+          "  mixed case  ",
+          "  Mixed Case  ",
+          "2026-01-06",
+          "06/01/2026",
+          "2026-01-06",
+          {
+            "decimal": "6.000000000"
+          },
+          {
+            "decimal": "2.700000000"
+          },
+          "EF-789-Z",
+          "CANCELLED",
+          {
+            "decimal": "2.700000000"
+          }
+        ],
+        [
+          {
+            "decimal": "100.000000000"
+          },
+          "IT",
+          {
+            "decimal": "7.000000000"
+          },
+          "missing",
+          null,
+          "2026-01-18",
+          "18/01/2026",
+          "2026-01-18",
+          {
+            "decimal": "18.000000000"
+          },
+          {
+            "decimal": "2.700000000"
+          },
+          "EF-789-Z",
+          "CANCELLED",
+          {
+            "decimal": "2.700000000"
+          }
+        ],
+        [
+          {
+            "decimal": "100.000000000"
+          },
+          null,
+          {
+            "decimal": "99.000000000"
+          },
+          " abc ",
+          " ABC ",
+          "2026-01-30",
+          "30/01/2026",
+          "2026-01-30",
+          {
+            "decimal": "30.000000000"
+          },
+          {
+            "decimal": "2.700000000"
+          },
+          "EF-789-Z",
+          "CANCELLED",
+          {
+            "decimal": "2.700000000"
+          }
+        ],
+        [
+          {
+            "decimal": "2.500000000"
+          },
+          "DE",
+          {
+            "decimal": "1.000000000"
+          },
+          "zo\u00eb",
+          "Zo\u00eb",
+          "2026-01-22",
+          "22/01/2026",
+          "2026-01-22",
+          {
+            "decimal": "22.000000000"
+          },
+          {
+            "decimal": "2.500000000"
+          },
+          "AB-123-X",
+          "DONE",
+          {
+            "decimal": "2.500000000"
+          }
+        ],
+        [
+          {
+            "decimal": "2.500000000"
+          },
+          "ES",
+          {
+            "decimal": "3.000000000"
+          },
+          "abc",
+          "abc",
+          "2026-01-04",
+          "04/01/2026",
+          "2026-01-04",
+          {
+            "decimal": "4.000000000"
+          },
+          {
+            "decimal": "2.500000000"
+          },
+          "AB-123-X",
+          "DONE",
+          {
+            "decimal": "2.500000000"
+          }
+        ],
+        [
+          {
+            "decimal": "2.500000000"
+          },
+          "FR",
+          {
+            "decimal": "5.000000000"
+          },
+          "  mixed case  ",
+          "  Mixed Case  ",
+          "2026-01-16",
+          "16/01/2026",
+          "2026-01-16",
+          {
+            "decimal": "16.000000000"
+          },
+          {
+            "decimal": "2.500000000"
+          },
+          "AB-123-X",
+          "DONE",
+          {
+            "decimal": "2.500000000"
+          }
+        ],
+        [
+          {
+            "decimal": "2.500000000"
+          },
+          "IT",
+          {
+            "decimal": "7.000000000"
+          },
+          "missing",
+          null,
+          null,
+          null,
+          null,
+          {
+            "decimal": "28.000000000"
+          },
+          {
+            "decimal": "2.500000000"
+          },
+          "AB-123-X",
+          "DONE",
+          {
+            "decimal": "2.500000000"
+          }
+        ],
+        [
+          {
+            "decimal": "2.500000000"
+          },
+          null,
+          {
+            "decimal": "99.000000000"
+          },
+          " abc ",
+          " ABC ",
+          "2026-01-10",
+          "10/01/2026",
+          "2026-01-10",
+          {
+            "decimal": "10.000000000"
+          },
+          {
+            "decimal": "2.500000000"
+          },
+          "AB-123-X",
+          "DONE",
+          {
+            "decimal": "2.500000000"
+          }
+        ],
+        [
+          null,
+          "DE",
+          {
+            "decimal": "6.000000000"
+          },
+          "zo\u00eb",
+          "Zo\u00eb",
+          null,
+          null,
+          null,
+          {
+            "decimal": "7.000000000"
+          },
+          {
+            "decimal": "2.680000000"
+          },
+          "AB-123-X",
+          "DONE",
+          {
+            "decimal": "2.675000000"
+          }
+        ],
+        [
+          null,
+          "ES",
+          {
+            "decimal": "8.000000000"
+          },
+          "abc",
+          "abc",
+          "2026-01-19",
+          "19/01/2026",
+          "2026-01-19",
+          {
+            "decimal": "19.000000000"
+          },
+          {
+            "decimal": "2.680000000"
+          },
+          "AB-123-X",
+          "DONE",
+          {
+            "decimal": "2.675000000"
+          }
+        ],
+        [
+          null,
+          "FR",
+          null,
+          "  mixed case  ",
+          "  Mixed Case  ",
+          "2026-01-01",
+          "01/01/2026",
+          "2026-01-01",
+          {
+            "decimal": "1.000000000"
+          },
+          {
+            "decimal": "2.680000000"
+          },
+          "AB-123-X",
+          "DONE",
+          {
+            "decimal": "2.675000000"
+          }
+        ],
+        [
+          null,
+          "IT",
+          {
+            "decimal": "2.000000000"
+          },
+          "missing",
+          null,
+          "2026-01-13",
+          "13/01/2026",
+          "2026-01-13",
+          {
+            "decimal": "13.000000000"
+          },
+          {
+            "decimal": "2.680000000"
+          },
+          "AB-123-X",
+          "DONE",
+          {
+            "decimal": "2.675000000"
+          }
+        ],
+        [
+          null,
+          null,
+          {
+            "decimal": "4.000000000"
+          },
+          " abc ",
+          " ABC ",
+          "2026-01-25",
+          "25/01/2026",
+          "2026-01-25",
+          {
+            "decimal": "25.000000000"
+          },
+          {
+            "decimal": "2.680000000"
+          },
+          "AB-123-X",
+          "DONE",
+          {
+            "decimal": "2.675000000"
+          }
+        ]
+      ],
+      "duckdb_columns": [
+        "order_id",
+        "customer_id",
+        "country",
+        "status",
+        "amount",
+        "unit_price",
+        "order_date",
+        "order_date_text",
+        "order_date_fr",
+        "sku",
+        "note",
+        "rounded",
+        "label"
+      ],
+      "duckdb_types": [
+        "INTEGER",
+        "INTEGER",
+        "VARCHAR",
+        "VARCHAR",
+        "DECIMAL(12,2)",
+        "DOUBLE",
+        "DATE",
+        "VARCHAR",
+        "VARCHAR",
+        "VARCHAR",
+        "VARCHAR",
+        "DOUBLE",
+        "VARCHAR"
+      ]
+    },
+    {
+      "id": "aggregates_having",
+      "yaml": "add_columns:\n- - country\n  - country_code\n  - - upper\naggregate:\n  group_by:\n  - country_code\n  having:\n  - nb_orders:greater_than:1\n  measures:\n  - - amount\n    - total\n    - sum\n  - - amount\n    - minimum\n    - min\n  - - amount\n    - maximum\n    - max\n  - - order_id\n    - nb_orders\n    - count\n  - - '*'\n    - nb_rows\n    - count\n  - - customer_id\n    - customers\n    - count_distinct\n  - - amount\n    - distinct_total\n    - sum_distinct\ntables:\n- alias: ord\n  name: orders\n",
+      "columns": [
+        "country_code",
+        "customers",
+        "distinct_total",
+        "maximum",
+        "minimum",
+        "nb_orders",
+        "nb_rows",
+        "total"
+      ],
+      "rows_dataframe": [
+        [
+          "DE",
+          {
+            "decimal": "2.000000000"
+          },
+          {
+            "decimal": "110.250000000"
+          },
+          {
+            "decimal": "100.000000000"
+          },
+          {
+            "decimal": "-2.500000000"
+          },
+          {
+            "decimal": "6.000000000"
+          },
+          {
+            "decimal": "6.000000000"
+          },
+          {
+            "decimal": "110.250000000"
+          }
+        ],
+        [
+          "ES",
+          {
+            "decimal": "2.000000000"
+          },
+          {
+            "decimal": "110.250000000"
+          },
+          {
+            "decimal": "100.000000000"
+          },
+          {
+            "decimal": "-2.500000000"
+          },
+          {
+            "decimal": "6.000000000"
+          },
+          {
+            "decimal": "6.000000000"
+          },
+          {
+            "decimal": "110.250000000"
+          }
+        ],
+        [
+          "FR",
+          {
+            "decimal": "1.000000000"
+          },
+          {
+            "decimal": "110.250000000"
+          },
+          {
+            "decimal": "100.000000000"
+          },
+          {
+            "decimal": "-2.500000000"
+          },
+          {
+            "decimal": "6.000000000"
+          },
+          {
+            "decimal": "6.000000000"
+          },
+          {
+            "decimal": "110.250000000"
+          }
+        ],
+        [
+          "IT",
+          {
+            "decimal": "2.000000000"
+          },
+          {
+            "decimal": "110.250000000"
+          },
+          {
+            "decimal": "100.000000000"
+          },
+          {
+            "decimal": "-2.500000000"
+          },
+          {
+            "decimal": "6.000000000"
+          },
+          {
+            "decimal": "6.000000000"
+          },
+          {
+            "decimal": "110.250000000"
+          }
+        ],
+        [
+          null,
+          {
+            "decimal": "2.000000000"
+          },
+          {
+            "decimal": "110.250000000"
+          },
+          {
+            "decimal": "100.000000000"
+          },
+          {
+            "decimal": "-2.500000000"
+          },
+          {
+            "decimal": "6.000000000"
+          },
+          {
+            "decimal": "6.000000000"
+          },
+          {
+            "decimal": "110.250000000"
+          }
+        ]
+      ],
+      "duckdb_columns": [
+        "country_code",
+        "total",
+        "minimum",
+        "maximum",
+        "nb_orders",
+        "nb_rows",
+        "customers",
+        "distinct_total"
+      ],
+      "duckdb_types": [
+        "VARCHAR",
+        "DECIMAL(38,2)",
+        "DECIMAL(12,2)",
+        "DECIMAL(12,2)",
+        "BIGINT",
+        "BIGINT",
+        "BIGINT",
+        "DECIMAL(38,2)"
+      ]
+    },
+    {
+      "id": "double_statistics",
+      "yaml": "aggregate:\n  group_by:\n  - country\n  measures:\n  - - unit_price\n    - mean\n    - avg\ntables:\n- alias: ord\n  name: orders\n",
+      "columns": [
+        "country",
+        "mean"
+      ],
+      "rows_dataframe": [
+        [
+          "DE",
+          {
+            "decimal": "1.229166667"
+          }
+        ],
+        [
+          "ES",
+          {
+            "decimal": "1.229166667"
+          }
+        ],
+        [
+          "FR",
+          {
+            "decimal": "1.229166667"
+          }
+        ],
+        [
+          "IT",
+          {
+            "decimal": "1.229166667"
+          }
+        ],
+        [
+          null,
+          {
+            "decimal": "1.229166667"
+          }
+        ]
+      ],
+      "duckdb_columns": [
+        "country",
+        "mean"
+      ],
+      "duckdb_types": [
+        "VARCHAR",
+        "DOUBLE"
+      ]
+    },
+    {
+      "id": "double_dispersion",
+      "yaml": "aggregate:\n  group_by:\n  - country\n  measures:\n  - - unit_price\n    - stdev\n    - stddev\n  - - unit_price\n    - variance\n    - variance\ntables:\n- alias: ord\n  name: orders\n",
+      "columns": [
+        "country",
+        "stdev",
+        "variance"
+      ],
+      "rows_dataframe": [
+        [
+          "DE",
+          {
+            "decimal": "2.018936395"
+          },
+          {
+            "decimal": "4.076104167"
+          }
+        ],
+        [
+          "ES",
+          {
+            "decimal": "2.018936395"
+          },
+          {
+            "decimal": "4.076104167"
+          }
+        ],
+        [
+          "FR",
+          {
+            "decimal": "2.018936395"
+          },
+          {
+            "decimal": "4.076104167"
+          }
+        ],
+        [
+          "IT",
+          {
+            "decimal": "2.018936395"
+          },
+          {
+            "decimal": "4.076104167"
+          }
+        ],
+        [
+          null,
+          {
+            "decimal": "2.018936395"
+          },
+          {
+            "decimal": "4.076104167"
+          }
+        ]
+      ],
+      "duckdb_columns": [
+        "country",
+        "stdev",
+        "variance"
+      ],
+      "duckdb_types": [
+        "VARCHAR",
+        "DOUBLE",
+        "DOUBLE"
+      ]
+    },
+    {
+      "id": "functional_dependency_first_last",
+      "yaml": "aggregate:\n  group_by:\n  - country\n  measures:\n  - - country_name\n    - first_name\n    - first\n  - - country_name\n    - last_name\n    - last\njoin:\n- table_from:\n  - ord\n  - country\n  table_to:\n  - cty\n  - country\n  type: inner\ntables:\n- alias: ord\n  name: orders\n- alias: cty\n  name: countries\n",
+      "columns": [
+        "country",
+        "first_name",
+        "last_name"
+      ],
+      "rows_dataframe": [
+        [
+          "DE",
+          "Germany",
+          "Germany"
+        ],
+        [
+          "ES",
+          "Spain",
+          "Spain"
+        ],
+        [
+          "FR",
+          "France",
+          "France"
+        ],
+        [
+          "IT",
+          "Italy",
+          "Italy"
+        ]
+      ],
+      "duckdb_columns": [
+        "country",
+        "first_name",
+        "last_name"
+      ],
+      "duckdb_types": [
+        "VARCHAR",
+        "VARCHAR",
+        "VARCHAR"
+      ]
+    },
+    {
+      "id": "approx_distinct_small_cardinality",
+      "yaml": "aggregate:\n  group_by:\n  - country\n  measures:\n  - - customer_id\n    - customers\n    - approx_count_distinct\ntables:\n- alias: ord\n  name: orders\n",
+      "columns": [
+        "country",
+        "customers"
+      ],
+      "rows_dataframe": [
+        [
+          "DE",
+          {
+            "decimal": "2.000000000"
+          }
+        ],
+        [
+          "ES",
+          {
+            "decimal": "2.000000000"
+          }
+        ],
+        [
+          "FR",
+          {
+            "decimal": "1.000000000"
+          }
+        ],
+        [
+          "IT",
+          {
+            "decimal": "2.000000000"
+          }
+        ],
+        [
+          null,
+          {
+            "decimal": "2.000000000"
+          }
+        ]
+      ],
+      "duckdb_columns": [
+        "country",
+        "customers"
+      ],
+      "duckdb_types": [
+        "VARCHAR",
+        "BIGINT"
+      ]
+    },
+    {
+      "id": "join_inner",
+      "yaml": "join:\n- table_from:\n  - ord\n  - customer_id\n  table_to:\n  - cust\n  - cust_id\n  type: inner\nselect_final:\n- - order_id\n  - order_id\n- - customer_id\n  - customer_id\n- - name\n  - customer_name\n- - segment\n  - segment\ntables:\n- alias: ord\n  name: orders\n- alias: cust\n  fields:\n  - - customer_id\n    - cust_id\n  - - name\n    - name\n  - - segment\n    - segment\n  name: customers\n",
+      "columns": [
+        "customer_id",
+        "customer_name",
+        "order_id",
+        "segment"
+      ],
+      "rows_dataframe": [
+        [
+          {
+            "decimal": "1.000000000"
+          },
+          "Customer 1",
+          {
+            "decimal": "12.000000000"
+          },
+          "BUSINESS"
+        ],
+        [
+          {
+            "decimal": "1.000000000"
+          },
+          "Customer 1",
+          {
+            "decimal": "2.000000000"
+          },
+          "BUSINESS"
+        ],
+        [
+          {
+            "decimal": "1.000000000"
+          },
+          "Customer 1",
+          {
+            "decimal": "22.000000000"
+          },
+          "BUSINESS"
+        ],
+        [
+          {
+            "decimal": "2.000000000"
+          },
+          "Customer 2",
+          {
+            "decimal": "13.000000000"
+          },
+          "RETAIL"
+        ],
+        [
+          {
+            "decimal": "2.000000000"
+          },
+          "Customer 2",
+          {
+            "decimal": "23.000000000"
+          },
+          "RETAIL"
+        ],
+        [
+          {
+            "decimal": "2.000000000"
+          },
+          "Customer 2",
+          {
+            "decimal": "3.000000000"
+          },
+          "RETAIL"
+        ],
+        [
+          {
+            "decimal": "3.000000000"
+          },
+          "Customer 3",
+          {
+            "decimal": "14.000000000"
+          },
+          "BUSINESS"
+        ],
+        [
+          {
+            "decimal": "3.000000000"
+          },
+          "Customer 3",
+          {
+            "decimal": "24.000000000"
+          },
+          "BUSINESS"
+        ],
+        [
+          {
+            "decimal": "3.000000000"
+          },
+          "Customer 3",
+          {
+            "decimal": "4.000000000"
+          },
+          "BUSINESS"
+        ],
+        [
+          {
+            "decimal": "4.000000000"
+          },
+          "Customer 4",
+          {
+            "decimal": "15.000000000"
+          },
+          "RETAIL"
+        ],
+        [
+          {
+            "decimal": "4.000000000"
+          },
+          "Customer 4",
+          {
+            "decimal": "25.000000000"
+          },
+          "RETAIL"
+        ],
+        [
+          {
+            "decimal": "4.000000000"
+          },
+          "Customer 4",
+          {
+            "decimal": "5.000000000"
+          },
+          "RETAIL"
+        ],
+        [
+          {
+            "decimal": "5.000000000"
+          },
+          "Customer 5",
+          {
+            "decimal": "16.000000000"
+          },
+          "BUSINESS"
+        ],
+        [
+          {
+            "decimal": "5.000000000"
+          },
+          "Customer 5",
+          {
+            "decimal": "26.000000000"
+          },
+          "BUSINESS"
+        ],
+        [
+          {
+            "decimal": "5.000000000"
+          },
+          "Customer 5",
+          {
+            "decimal": "6.000000000"
+          },
+          "BUSINESS"
+        ],
+        [
+          {
+            "decimal": "6.000000000"
+          },
+          "Customer 6",
+          {
+            "decimal": "17.000000000"
+          },
+          "RETAIL"
+        ],
+        [
+          {
+            "decimal": "6.000000000"
+          },
+          "Customer 6",
+          {
+            "decimal": "27.000000000"
+          },
+          "RETAIL"
+        ],
+        [
+          {
+            "decimal": "6.000000000"
+          },
+          "Customer 6",
+          {
+            "decimal": "7.000000000"
+          },
+          "RETAIL"
+        ],
+        [
+          {
+            "decimal": "7.000000000"
+          },
+          "Customer 7",
+          {
+            "decimal": "18.000000000"
+          },
+          "BUSINESS"
+        ],
+        [
+          {
+            "decimal": "7.000000000"
+          },
+          "Customer 7",
+          {
+            "decimal": "28.000000000"
+          },
+          "BUSINESS"
+        ],
+        [
+          {
+            "decimal": "7.000000000"
+          },
+          "Customer 7",
+          {
+            "decimal": "8.000000000"
+          },
+          "BUSINESS"
+        ],
+        [
+          {
+            "decimal": "8.000000000"
+          },
+          "Customer 8",
+          {
+            "decimal": "19.000000000"
+          },
+          "RETAIL"
+        ],
+        [
+          {
+            "decimal": "8.000000000"
+          },
+          "Customer 8",
+          {
+            "decimal": "29.000000000"
+          },
+          "RETAIL"
+        ],
+        [
+          {
+            "decimal": "8.000000000"
+          },
+          "Customer 8",
+          {
+            "decimal": "9.000000000"
+          },
+          "RETAIL"
+        ]
+      ],
+      "duckdb_columns": [
+        "order_id",
+        "customer_id",
+        "customer_name",
+        "segment"
+      ],
+      "duckdb_types": [
+        "INTEGER",
+        "INTEGER",
+        "VARCHAR",
+        "VARCHAR"
+      ]
+    },
+    {
+      "id": "join_left",
+      "yaml": "join:\n- table_from:\n  - ord\n  - customer_id\n  table_to:\n  - cust\n  - cust_id\n  type: left\nselect_final:\n- - order_id\n  - order_id\n- - customer_id\n  - customer_id\n- - name\n  - customer_name\n- - segment\n  - segment\ntables:\n- alias: ord\n  name: orders\n- alias: cust\n  fields:\n  - - customer_id\n    - cust_id\n  - - name\n    - name\n  - - segment\n    - segment\n  name: customers\n",
+      "columns": [
+        "customer_id",
+        "customer_name",
+        "order_id",
+        "segment"
+      ],
+      "rows_dataframe": [
+        [
+          {
+            "decimal": "1.000000000"
+          },
+          "Customer 1",
+          {
+            "decimal": "12.000000000"
+          },
+          "BUSINESS"
+        ],
+        [
+          {
+            "decimal": "1.000000000"
+          },
+          "Customer 1",
+          {
+            "decimal": "2.000000000"
+          },
+          "BUSINESS"
+        ],
+        [
+          {
+            "decimal": "1.000000000"
+          },
+          "Customer 1",
+          {
+            "decimal": "22.000000000"
+          },
+          "BUSINESS"
+        ],
+        [
+          {
+            "decimal": "2.000000000"
+          },
+          "Customer 2",
+          {
+            "decimal": "13.000000000"
+          },
+          "RETAIL"
+        ],
+        [
+          {
+            "decimal": "2.000000000"
+          },
+          "Customer 2",
+          {
+            "decimal": "23.000000000"
+          },
+          "RETAIL"
+        ],
+        [
+          {
+            "decimal": "2.000000000"
+          },
+          "Customer 2",
+          {
+            "decimal": "3.000000000"
+          },
+          "RETAIL"
+        ],
+        [
+          {
+            "decimal": "3.000000000"
+          },
+          "Customer 3",
+          {
+            "decimal": "14.000000000"
+          },
+          "BUSINESS"
+        ],
+        [
+          {
+            "decimal": "3.000000000"
+          },
+          "Customer 3",
+          {
+            "decimal": "24.000000000"
+          },
+          "BUSINESS"
+        ],
+        [
+          {
+            "decimal": "3.000000000"
+          },
+          "Customer 3",
+          {
+            "decimal": "4.000000000"
+          },
+          "BUSINESS"
+        ],
+        [
+          {
+            "decimal": "4.000000000"
+          },
+          "Customer 4",
+          {
+            "decimal": "15.000000000"
+          },
+          "RETAIL"
+        ],
+        [
+          {
+            "decimal": "4.000000000"
+          },
+          "Customer 4",
+          {
+            "decimal": "25.000000000"
+          },
+          "RETAIL"
+        ],
+        [
+          {
+            "decimal": "4.000000000"
+          },
+          "Customer 4",
+          {
+            "decimal": "5.000000000"
+          },
+          "RETAIL"
+        ],
+        [
+          {
+            "decimal": "5.000000000"
+          },
+          "Customer 5",
+          {
+            "decimal": "16.000000000"
+          },
+          "BUSINESS"
+        ],
+        [
+          {
+            "decimal": "5.000000000"
+          },
+          "Customer 5",
+          {
+            "decimal": "26.000000000"
+          },
+          "BUSINESS"
+        ],
+        [
+          {
+            "decimal": "5.000000000"
+          },
+          "Customer 5",
+          {
+            "decimal": "6.000000000"
+          },
+          "BUSINESS"
+        ],
+        [
+          {
+            "decimal": "6.000000000"
+          },
+          "Customer 6",
+          {
+            "decimal": "17.000000000"
+          },
+          "RETAIL"
+        ],
+        [
+          {
+            "decimal": "6.000000000"
+          },
+          "Customer 6",
+          {
+            "decimal": "27.000000000"
+          },
+          "RETAIL"
+        ],
+        [
+          {
+            "decimal": "6.000000000"
+          },
+          "Customer 6",
+          {
+            "decimal": "7.000000000"
+          },
+          "RETAIL"
+        ],
+        [
+          {
+            "decimal": "7.000000000"
+          },
+          "Customer 7",
+          {
+            "decimal": "18.000000000"
+          },
+          "BUSINESS"
+        ],
+        [
+          {
+            "decimal": "7.000000000"
+          },
+          "Customer 7",
+          {
+            "decimal": "28.000000000"
+          },
+          "BUSINESS"
+        ],
+        [
+          {
+            "decimal": "7.000000000"
+          },
+          "Customer 7",
+          {
+            "decimal": "8.000000000"
+          },
+          "BUSINESS"
+        ],
+        [
+          {
+            "decimal": "8.000000000"
+          },
+          "Customer 8",
+          {
+            "decimal": "19.000000000"
+          },
+          "RETAIL"
+        ],
+        [
+          {
+            "decimal": "8.000000000"
+          },
+          "Customer 8",
+          {
+            "decimal": "29.000000000"
+          },
+          "RETAIL"
+        ],
+        [
+          {
+            "decimal": "8.000000000"
+          },
+          "Customer 8",
+          {
+            "decimal": "9.000000000"
+          },
+          "RETAIL"
+        ],
+        [
+          {
+            "decimal": "99.000000000"
+          },
+          null,
+          {
+            "decimal": "10.000000000"
+          },
+          null
+        ],
+        [
+          {
+            "decimal": "99.000000000"
+          },
+          null,
+          {
+            "decimal": "20.000000000"
+          },
+          null
+        ],
+        [
+          {
+            "decimal": "99.000000000"
+          },
+          null,
+          {
+            "decimal": "30.000000000"
+          },
+          null
+        ],
+        [
+          null,
+          null,
+          {
+            "decimal": "1.000000000"
+          },
+          null
+        ],
+        [
+          null,
+          null,
+          {
+            "decimal": "11.000000000"
+          },
+          null
+        ],
+        [
+          null,
+          null,
+          {
+            "decimal": "21.000000000"
+          },
+          null
+        ]
+      ],
+      "duckdb_columns": [
+        "order_id",
+        "customer_id",
+        "customer_name",
+        "segment"
+      ],
+      "duckdb_types": [
+        "INTEGER",
+        "INTEGER",
+        "VARCHAR",
+        "VARCHAR"
+      ]
+    },
+    {
+      "id": "join_right",
+      "yaml": "join:\n- table_from:\n  - ord\n  - customer_id\n  table_to:\n  - cust\n  - cust_id\n  type: right\nselect_final:\n- - order_id\n  - order_id\n- - customer_id\n  - customer_id\n- - name\n  - customer_name\n- - segment\n  - segment\ntables:\n- alias: ord\n  name: orders\n- alias: cust\n  fields:\n  - - customer_id\n    - cust_id\n  - - name\n    - name\n  - - segment\n    - segment\n  name: customers\n",
+      "columns": [
+        "customer_id",
+        "customer_name",
+        "order_id",
+        "segment"
+      ],
+      "rows_dataframe": [
+        [
+          {
+            "decimal": "1.000000000"
+          },
+          "Customer 1",
+          {
+            "decimal": "12.000000000"
+          },
+          "BUSINESS"
+        ],
+        [
+          {
+            "decimal": "1.000000000"
+          },
+          "Customer 1",
+          {
+            "decimal": "2.000000000"
+          },
+          "BUSINESS"
+        ],
+        [
+          {
+            "decimal": "1.000000000"
+          },
+          "Customer 1",
+          {
+            "decimal": "22.000000000"
+          },
+          "BUSINESS"
+        ],
+        [
+          {
+            "decimal": "2.000000000"
+          },
+          "Customer 2",
+          {
+            "decimal": "13.000000000"
+          },
+          "RETAIL"
+        ],
+        [
+          {
+            "decimal": "2.000000000"
+          },
+          "Customer 2",
+          {
+            "decimal": "23.000000000"
+          },
+          "RETAIL"
+        ],
+        [
+          {
+            "decimal": "2.000000000"
+          },
+          "Customer 2",
+          {
+            "decimal": "3.000000000"
+          },
+          "RETAIL"
+        ],
+        [
+          {
+            "decimal": "3.000000000"
+          },
+          "Customer 3",
+          {
+            "decimal": "14.000000000"
+          },
+          "BUSINESS"
+        ],
+        [
+          {
+            "decimal": "3.000000000"
+          },
+          "Customer 3",
+          {
+            "decimal": "24.000000000"
+          },
+          "BUSINESS"
+        ],
+        [
+          {
+            "decimal": "3.000000000"
+          },
+          "Customer 3",
+          {
+            "decimal": "4.000000000"
+          },
+          "BUSINESS"
+        ],
+        [
+          {
+            "decimal": "4.000000000"
+          },
+          "Customer 4",
+          {
+            "decimal": "15.000000000"
+          },
+          "RETAIL"
+        ],
+        [
+          {
+            "decimal": "4.000000000"
+          },
+          "Customer 4",
+          {
+            "decimal": "25.000000000"
+          },
+          "RETAIL"
+        ],
+        [
+          {
+            "decimal": "4.000000000"
+          },
+          "Customer 4",
+          {
+            "decimal": "5.000000000"
+          },
+          "RETAIL"
+        ],
+        [
+          {
+            "decimal": "5.000000000"
+          },
+          "Customer 5",
+          {
+            "decimal": "16.000000000"
+          },
+          "BUSINESS"
+        ],
+        [
+          {
+            "decimal": "5.000000000"
+          },
+          "Customer 5",
+          {
+            "decimal": "26.000000000"
+          },
+          "BUSINESS"
+        ],
+        [
+          {
+            "decimal": "5.000000000"
+          },
+          "Customer 5",
+          {
+            "decimal": "6.000000000"
+          },
+          "BUSINESS"
+        ],
+        [
+          {
+            "decimal": "6.000000000"
+          },
+          "Customer 6",
+          {
+            "decimal": "17.000000000"
+          },
+          "RETAIL"
+        ],
+        [
+          {
+            "decimal": "6.000000000"
+          },
+          "Customer 6",
+          {
+            "decimal": "27.000000000"
+          },
+          "RETAIL"
+        ],
+        [
+          {
+            "decimal": "6.000000000"
+          },
+          "Customer 6",
+          {
+            "decimal": "7.000000000"
+          },
+          "RETAIL"
+        ],
+        [
+          {
+            "decimal": "7.000000000"
+          },
+          "Customer 7",
+          {
+            "decimal": "18.000000000"
+          },
+          "BUSINESS"
+        ],
+        [
+          {
+            "decimal": "7.000000000"
+          },
+          "Customer 7",
+          {
+            "decimal": "28.000000000"
+          },
+          "BUSINESS"
+        ],
+        [
+          {
+            "decimal": "7.000000000"
+          },
+          "Customer 7",
+          {
+            "decimal": "8.000000000"
+          },
+          "BUSINESS"
+        ],
+        [
+          {
+            "decimal": "8.000000000"
+          },
+          "Customer 8",
+          {
+            "decimal": "19.000000000"
+          },
+          "RETAIL"
+        ],
+        [
+          {
+            "decimal": "8.000000000"
+          },
+          "Customer 8",
+          {
+            "decimal": "29.000000000"
+          },
+          "RETAIL"
+        ],
+        [
+          {
+            "decimal": "8.000000000"
+          },
+          "Customer 8",
+          {
+            "decimal": "9.000000000"
+          },
+          "RETAIL"
+        ],
+        [
+          null,
+          "Customer 10",
+          null,
+          "RETAIL"
+        ],
+        [
+          null,
+          "Customer 11",
+          null,
+          "BUSINESS"
+        ],
+        [
+          null,
+          "Customer 12",
+          null,
+          "RETAIL"
+        ],
+        [
+          null,
+          "Customer 9",
+          null,
+          "BUSINESS"
+        ]
+      ],
+      "duckdb_columns": [
+        "order_id",
+        "customer_id",
+        "customer_name",
+        "segment"
+      ],
+      "duckdb_types": [
+        "INTEGER",
+        "INTEGER",
+        "VARCHAR",
+        "VARCHAR"
+      ]
+    },
+    {
+      "id": "join_full",
+      "yaml": "join:\n- table_from:\n  - ord\n  - customer_id\n  table_to:\n  - cust\n  - cust_id\n  type: full\nselect_final:\n- - order_id\n  - order_id\n- - customer_id\n  - customer_id\n- - name\n  - customer_name\n- - segment\n  - segment\ntables:\n- alias: ord\n  name: orders\n- alias: cust\n  fields:\n  - - customer_id\n    - cust_id\n  - - name\n    - name\n  - - segment\n    - segment\n  name: customers\n",
+      "columns": [
+        "customer_id",
+        "customer_name",
+        "order_id",
+        "segment"
+      ],
+      "rows_dataframe": [
+        [
+          {
+            "decimal": "1.000000000"
+          },
+          "Customer 1",
+          {
+            "decimal": "12.000000000"
+          },
+          "BUSINESS"
+        ],
+        [
+          {
+            "decimal": "1.000000000"
+          },
+          "Customer 1",
+          {
+            "decimal": "2.000000000"
+          },
+          "BUSINESS"
+        ],
+        [
+          {
+            "decimal": "1.000000000"
+          },
+          "Customer 1",
+          {
+            "decimal": "22.000000000"
+          },
+          "BUSINESS"
+        ],
+        [
+          {
+            "decimal": "2.000000000"
+          },
+          "Customer 2",
+          {
+            "decimal": "13.000000000"
+          },
+          "RETAIL"
+        ],
+        [
+          {
+            "decimal": "2.000000000"
+          },
+          "Customer 2",
+          {
+            "decimal": "23.000000000"
+          },
+          "RETAIL"
+        ],
+        [
+          {
+            "decimal": "2.000000000"
+          },
+          "Customer 2",
+          {
+            "decimal": "3.000000000"
+          },
+          "RETAIL"
+        ],
+        [
+          {
+            "decimal": "3.000000000"
+          },
+          "Customer 3",
+          {
+            "decimal": "14.000000000"
+          },
+          "BUSINESS"
+        ],
+        [
+          {
+            "decimal": "3.000000000"
+          },
+          "Customer 3",
+          {
+            "decimal": "24.000000000"
+          },
+          "BUSINESS"
+        ],
+        [
+          {
+            "decimal": "3.000000000"
+          },
+          "Customer 3",
+          {
+            "decimal": "4.000000000"
+          },
+          "BUSINESS"
+        ],
+        [
+          {
+            "decimal": "4.000000000"
+          },
+          "Customer 4",
+          {
+            "decimal": "15.000000000"
+          },
+          "RETAIL"
+        ],
+        [
+          {
+            "decimal": "4.000000000"
+          },
+          "Customer 4",
+          {
+            "decimal": "25.000000000"
+          },
+          "RETAIL"
+        ],
+        [
+          {
+            "decimal": "4.000000000"
+          },
+          "Customer 4",
+          {
+            "decimal": "5.000000000"
+          },
+          "RETAIL"
+        ],
+        [
+          {
+            "decimal": "5.000000000"
+          },
+          "Customer 5",
+          {
+            "decimal": "16.000000000"
+          },
+          "BUSINESS"
+        ],
+        [
+          {
+            "decimal": "5.000000000"
+          },
+          "Customer 5",
+          {
+            "decimal": "26.000000000"
+          },
+          "BUSINESS"
+        ],
+        [
+          {
+            "decimal": "5.000000000"
+          },
+          "Customer 5",
+          {
+            "decimal": "6.000000000"
+          },
+          "BUSINESS"
+        ],
+        [
+          {
+            "decimal": "6.000000000"
+          },
+          "Customer 6",
+          {
+            "decimal": "17.000000000"
+          },
+          "RETAIL"
+        ],
+        [
+          {
+            "decimal": "6.000000000"
+          },
+          "Customer 6",
+          {
+            "decimal": "27.000000000"
+          },
+          "RETAIL"
+        ],
+        [
+          {
+            "decimal": "6.000000000"
+          },
+          "Customer 6",
+          {
+            "decimal": "7.000000000"
+          },
+          "RETAIL"
+        ],
+        [
+          {
+            "decimal": "7.000000000"
+          },
+          "Customer 7",
+          {
+            "decimal": "18.000000000"
+          },
+          "BUSINESS"
+        ],
+        [
+          {
+            "decimal": "7.000000000"
+          },
+          "Customer 7",
+          {
+            "decimal": "28.000000000"
+          },
+          "BUSINESS"
+        ],
+        [
+          {
+            "decimal": "7.000000000"
+          },
+          "Customer 7",
+          {
+            "decimal": "8.000000000"
+          },
+          "BUSINESS"
+        ],
+        [
+          {
+            "decimal": "8.000000000"
+          },
+          "Customer 8",
+          {
+            "decimal": "19.000000000"
+          },
+          "RETAIL"
+        ],
+        [
+          {
+            "decimal": "8.000000000"
+          },
+          "Customer 8",
+          {
+            "decimal": "29.000000000"
+          },
+          "RETAIL"
+        ],
+        [
+          {
+            "decimal": "8.000000000"
+          },
+          "Customer 8",
+          {
+            "decimal": "9.000000000"
+          },
+          "RETAIL"
+        ],
+        [
+          {
+            "decimal": "99.000000000"
+          },
+          null,
+          {
+            "decimal": "10.000000000"
+          },
+          null
+        ],
+        [
+          {
+            "decimal": "99.000000000"
+          },
+          null,
+          {
+            "decimal": "20.000000000"
+          },
+          null
+        ],
+        [
+          {
+            "decimal": "99.000000000"
+          },
+          null,
+          {
+            "decimal": "30.000000000"
+          },
+          null
+        ],
+        [
+          null,
+          "Customer 10",
+          null,
+          "RETAIL"
+        ],
+        [
+          null,
+          "Customer 11",
+          null,
+          "BUSINESS"
+        ],
+        [
+          null,
+          "Customer 12",
+          null,
+          "RETAIL"
+        ],
+        [
+          null,
+          "Customer 9",
+          null,
+          "BUSINESS"
+        ],
+        [
+          null,
+          null,
+          {
+            "decimal": "1.000000000"
+          },
+          null
+        ],
+        [
+          null,
+          null,
+          {
+            "decimal": "11.000000000"
+          },
+          null
+        ],
+        [
+          null,
+          null,
+          {
+            "decimal": "21.000000000"
+          },
+          null
+        ]
+      ],
+      "duckdb_columns": [
+        "order_id",
+        "customer_id",
+        "customer_name",
+        "segment"
+      ],
+      "duckdb_types": [
+        "INTEGER",
+        "INTEGER",
+        "VARCHAR",
+        "VARCHAR"
+      ]
+    },
+    {
+      "id": "join_cross",
+      "yaml": "join:\n- table_from: ord\n  table_to: cust\n  type: cross\nselect_final:\n- - order_id\n  - order_id\n- - customer_id\n  - customer_id\n- - name\n  - customer_name\n- - segment\n  - segment\ntables:\n- alias: ord\n  name: orders\n- alias: cust\n  fields:\n  - - customer_id\n    - cust_id\n  - - name\n    - name\n  - - segment\n    - segment\n  name: customers\n",
+      "columns": [
+        "customer_id",
+        "customer_name",
+        "order_id",
+        "segment"
+      ],
+      "rows_dataframe": [
+        [
+          {
+            "decimal": "1.000000000"
+          },
+          "Customer 1",
+          {
+            "decimal": "12.000000000"
+          },
+          "BUSINESS"
+        ],
+        [
+          {
+            "decimal": "1.000000000"
+          },
+          "Customer 1",
+          {
+            "decimal": "2.000000000"
+          },
+          "BUSINESS"
+        ],
+        [
+          {
+            "decimal": "1.000000000"
+          },
+          "Customer 1",
+          {
+            "decimal": "22.000000000"
+          },
+          "BUSINESS"
+        ],
+        [
+          {
+            "decimal": "1.000000000"
+          },
+          "Customer 10",
+          {
+            "decimal": "12.000000000"
+          },
+          "RETAIL"
+        ],
+        [
+          {
+            "decimal": "1.000000000"
+          },
+          "Customer 10",
+          {
+            "decimal": "2.000000000"
+          },
+          "RETAIL"
+        ],
+        [
+          {
+            "decimal": "1.000000000"
+          },
+          "Customer 10",
+          {
+            "decimal": "22.000000000"
+          },
+          "RETAIL"
+        ],
+        [
+          {
+            "decimal": "1.000000000"
+          },
+          "Customer 11",
+          {
+            "decimal": "12.000000000"
+          },
+          "BUSINESS"
+        ],
+        [
+          {
+            "decimal": "1.000000000"
+          },
+          "Customer 11",
+          {
+            "decimal": "2.000000000"
+          },
+          "BUSINESS"
+        ],
+        [
+          {
+            "decimal": "1.000000000"
+          },
+          "Customer 11",
+          {
+            "decimal": "22.000000000"
+          },
+          "BUSINESS"
+        ],
+        [
+          {
+            "decimal": "1.000000000"
+          },
+          "Customer 12",
+          {
+            "decimal": "12.000000000"
+          },
+          "RETAIL"
+        ],
+        [
+          {
+            "decimal": "1.000000000"
+          },
+          "Customer 12",
+          {
+            "decimal": "2.000000000"
+          },
+          "RETAIL"
+        ],
+        [
+          {
+            "decimal": "1.000000000"
+          },
+          "Customer 12",
+          {
+            "decimal": "22.000000000"
+          },
+          "RETAIL"
+        ],
+        [
+          {
+            "decimal": "1.000000000"
+          },
+          "Customer 2",
+          {
+            "decimal": "12.000000000"
+          },
+          "RETAIL"
+        ],
+        [
+          {
+            "decimal": "1.000000000"
+          },
+          "Customer 2",
+          {
+            "decimal": "2.000000000"
+          },
+          "RETAIL"
+        ],
+        [
+          {
+            "decimal": "1.000000000"
+          },
+          "Customer 2",
+          {
+            "decimal": "22.000000000"
+          },
+          "RETAIL"
+        ],
+        [
+          {
+            "decimal": "1.000000000"
+          },
+          "Customer 3",
+          {
+            "decimal": "12.000000000"
+          },
+          "BUSINESS"
+        ],
+        [
+          {
+            "decimal": "1.000000000"
+          },
+          "Customer 3",
+          {
+            "decimal": "2.000000000"
+          },
+          "BUSINESS"
+        ],
+        [
+          {
+            "decimal": "1.000000000"
+          },
+          "Customer 3",
+          {
+            "decimal": "22.000000000"
+          },
+          "BUSINESS"
+        ],
+        [
+          {
+            "decimal": "1.000000000"
+          },
+          "Customer 4",
+          {
+            "decimal": "12.000000000"
+          },
+          "RETAIL"
+        ],
+        [
+          {
+            "decimal": "1.000000000"
+          },
+          "Customer 4",
+          {
+            "decimal": "2.000000000"
+          },
+          "RETAIL"
+        ],
+        [
+          {
+            "decimal": "1.000000000"
+          },
+          "Customer 4",
+          {
+            "decimal": "22.000000000"
+          },
+          "RETAIL"
+        ],
+        [
+          {
+            "decimal": "1.000000000"
+          },
+          "Customer 5",
+          {
+            "decimal": "12.000000000"
+          },
+          "BUSINESS"
+        ],
+        [
+          {
+            "decimal": "1.000000000"
+          },
+          "Customer 5",
+          {
+            "decimal": "2.000000000"
+          },
+          "BUSINESS"
+        ],
+        [
+          {
+            "decimal": "1.000000000"
+          },
+          "Customer 5",
+          {
+            "decimal": "22.000000000"
+          },
+          "BUSINESS"
+        ],
+        [
+          {
+            "decimal": "1.000000000"
+          },
+          "Customer 6",
+          {
+            "decimal": "12.000000000"
+          },
+          "RETAIL"
+        ],
+        [
+          {
+            "decimal": "1.000000000"
+          },
+          "Customer 6",
+          {
+            "decimal": "2.000000000"
+          },
+          "RETAIL"
+        ],
+        [
+          {
+            "decimal": "1.000000000"
+          },
+          "Customer 6",
+          {
+            "decimal": "22.000000000"
+          },
+          "RETAIL"
+        ],
+        [
+          {
+            "decimal": "1.000000000"
+          },
+          "Customer 7",
+          {
+            "decimal": "12.000000000"
+          },
+          "BUSINESS"
+        ],
+        [
+          {
+            "decimal": "1.000000000"
+          },
+          "Customer 7",
+          {
+            "decimal": "2.000000000"
+          },
+          "BUSINESS"
+        ],
+        [
+          {
+            "decimal": "1.000000000"
+          },
+          "Customer 7",
+          {
+            "decimal": "22.000000000"
+          },
+          "BUSINESS"
+        ],
+        [
+          {
+            "decimal": "1.000000000"
+          },
+          "Customer 8",
+          {
+            "decimal": "12.000000000"
+          },
+          "RETAIL"
+        ],
+        [
+          {
+            "decimal": "1.000000000"
+          },
+          "Customer 8",
+          {
+            "decimal": "2.000000000"
+          },
+          "RETAIL"
+        ],
+        [
+          {
+            "decimal": "1.000000000"
+          },
+          "Customer 8",
+          {
+            "decimal": "22.000000000"
+          },
+          "RETAIL"
+        ],
+        [
+          {
+            "decimal": "1.000000000"
+          },
+          "Customer 9",
+          {
+            "decimal": "12.000000000"
+          },
+          "BUSINESS"
+        ],
+        [
+          {
+            "decimal": "1.000000000"
+          },
+          "Customer 9",
+          {
+            "decimal": "2.000000000"
+          },
+          "BUSINESS"
+        ],
+        [
+          {
+            "decimal": "1.000000000"
+          },
+          "Customer 9",
+          {
+            "decimal": "22.000000000"
+          },
+          "BUSINESS"
+        ],
+        [
+          {
+            "decimal": "2.000000000"
+          },
+          "Customer 1",
+          {
+            "decimal": "13.000000000"
+          },
+          "BUSINESS"
+        ],
+        [
+          {
+            "decimal": "2.000000000"
+          },
+          "Customer 1",
+          {
+            "decimal": "23.000000000"
+          },
+          "BUSINESS"
+        ],
+        [
+          {
+            "decimal": "2.000000000"
+          },
+          "Customer 1",
+          {
+            "decimal": "3.000000000"
+          },
+          "BUSINESS"
+        ],
+        [
+          {
+            "decimal": "2.000000000"
+          },
+          "Customer 10",
+          {
+            "decimal": "13.000000000"
+          },
+          "RETAIL"
+        ],
+        [
+          {
+            "decimal": "2.000000000"
+          },
+          "Customer 10",
+          {
+            "decimal": "23.000000000"
+          },
+          "RETAIL"
+        ],
+        [
+          {
+            "decimal": "2.000000000"
+          },
+          "Customer 10",
+          {
+            "decimal": "3.000000000"
+          },
+          "RETAIL"
+        ],
+        [
+          {
+            "decimal": "2.000000000"
+          },
+          "Customer 11",
+          {
+            "decimal": "13.000000000"
+          },
+          "BUSINESS"
+        ],
+        [
+          {
+            "decimal": "2.000000000"
+          },
+          "Customer 11",
+          {
+            "decimal": "23.000000000"
+          },
+          "BUSINESS"
+        ],
+        [
+          {
+            "decimal": "2.000000000"
+          },
+          "Customer 11",
+          {
+            "decimal": "3.000000000"
+          },
+          "BUSINESS"
+        ],
+        [
+          {
+            "decimal": "2.000000000"
+          },
+          "Customer 12",
+          {
+            "decimal": "13.000000000"
+          },
+          "RETAIL"
+        ],
+        [
+          {
+            "decimal": "2.000000000"
+          },
+          "Customer 12",
+          {
+            "decimal": "23.000000000"
+          },
+          "RETAIL"
+        ],
+        [
+          {
+            "decimal": "2.000000000"
+          },
+          "Customer 12",
+          {
+            "decimal": "3.000000000"
+          },
+          "RETAIL"
+        ],
+        [
+          {
+            "decimal": "2.000000000"
+          },
+          "Customer 2",
+          {
+            "decimal": "13.000000000"
+          },
+          "RETAIL"
+        ],
+        [
+          {
+            "decimal": "2.000000000"
+          },
+          "Customer 2",
+          {
+            "decimal": "23.000000000"
+          },
+          "RETAIL"
+        ],
+        [
+          {
+            "decimal": "2.000000000"
+          },
+          "Customer 2",
+          {
+            "decimal": "3.000000000"
+          },
+          "RETAIL"
+        ],
+        [
+          {
+            "decimal": "2.000000000"
+          },
+          "Customer 3",
+          {
+            "decimal": "13.000000000"
+          },
+          "BUSINESS"
+        ],
+        [
+          {
+            "decimal": "2.000000000"
+          },
+          "Customer 3",
+          {
+            "decimal": "23.000000000"
+          },
+          "BUSINESS"
+        ],
+        [
+          {
+            "decimal": "2.000000000"
+          },
+          "Customer 3",
+          {
+            "decimal": "3.000000000"
+          },
+          "BUSINESS"
+        ],
+        [
+          {
+            "decimal": "2.000000000"
+          },
+          "Customer 4",
+          {
+            "decimal": "13.000000000"
+          },
+          "RETAIL"
+        ],
+        [
+          {
+            "decimal": "2.000000000"
+          },
+          "Customer 4",
+          {
+            "decimal": "23.000000000"
+          },
+          "RETAIL"
+        ],
+        [
+          {
+            "decimal": "2.000000000"
+          },
+          "Customer 4",
+          {
+            "decimal": "3.000000000"
+          },
+          "RETAIL"
+        ],
+        [
+          {
+            "decimal": "2.000000000"
+          },
+          "Customer 5",
+          {
+            "decimal": "13.000000000"
+          },
+          "BUSINESS"
+        ],
+        [
+          {
+            "decimal": "2.000000000"
+          },
+          "Customer 5",
+          {
+            "decimal": "23.000000000"
+          },
+          "BUSINESS"
+        ],
+        [
+          {
+            "decimal": "2.000000000"
+          },
+          "Customer 5",
+          {
+            "decimal": "3.000000000"
+          },
+          "BUSINESS"
+        ],
+        [
+          {
+            "decimal": "2.000000000"
+          },
+          "Customer 6",
+          {
+            "decimal": "13.000000000"
+          },
+          "RETAIL"
+        ],
+        [
+          {
+            "decimal": "2.000000000"
+          },
+          "Customer 6",
+          {
+            "decimal": "23.000000000"
+          },
+          "RETAIL"
+        ],
+        [
+          {
+            "decimal": "2.000000000"
+          },
+          "Customer 6",
+          {
+            "decimal": "3.000000000"
+          },
+          "RETAIL"
+        ],
+        [
+          {
+            "decimal": "2.000000000"
+          },
+          "Customer 7",
+          {
+            "decimal": "13.000000000"
+          },
+          "BUSINESS"
+        ],
+        [
+          {
+            "decimal": "2.000000000"
+          },
+          "Customer 7",
+          {
+            "decimal": "23.000000000"
+          },
+          "BUSINESS"
+        ],
+        [
+          {
+            "decimal": "2.000000000"
+          },
+          "Customer 7",
+          {
+            "decimal": "3.000000000"
+          },
+          "BUSINESS"
+        ],
+        [
+          {
+            "decimal": "2.000000000"
+          },
+          "Customer 8",
+          {
+            "decimal": "13.000000000"
+          },
+          "RETAIL"
+        ],
+        [
+          {
+            "decimal": "2.000000000"
+          },
+          "Customer 8",
+          {
+            "decimal": "23.000000000"
+          },
+          "RETAIL"
+        ],
+        [
+          {
+            "decimal": "2.000000000"
+          },
+          "Customer 8",
+          {
+            "decimal": "3.000000000"
+          },
+          "RETAIL"
+        ],
+        [
+          {
+            "decimal": "2.000000000"
+          },
+          "Customer 9",
+          {
+            "decimal": "13.000000000"
+          },
+          "BUSINESS"
+        ],
+        [
+          {
+            "decimal": "2.000000000"
+          },
+          "Customer 9",
+          {
+            "decimal": "23.000000000"
+          },
+          "BUSINESS"
+        ],
+        [
+          {
+            "decimal": "2.000000000"
+          },
+          "Customer 9",
+          {
+            "decimal": "3.000000000"
+          },
+          "BUSINESS"
+        ],
+        [
+          {
+            "decimal": "3.000000000"
+          },
+          "Customer 1",
+          {
+            "decimal": "14.000000000"
+          },
+          "BUSINESS"
+        ],
+        [
+          {
+            "decimal": "3.000000000"
+          },
+          "Customer 1",
+          {
+            "decimal": "24.000000000"
+          },
+          "BUSINESS"
+        ],
+        [
+          {
+            "decimal": "3.000000000"
+          },
+          "Customer 1",
+          {
+            "decimal": "4.000000000"
+          },
+          "BUSINESS"
+        ],
+        [
+          {
+            "decimal": "3.000000000"
+          },
+          "Customer 10",
+          {
+            "decimal": "14.000000000"
+          },
+          "RETAIL"
+        ],
+        [
+          {
+            "decimal": "3.000000000"
+          },
+          "Customer 10",
+          {
+            "decimal": "24.000000000"
+          },
+          "RETAIL"
+        ],
+        [
+          {
+            "decimal": "3.000000000"
+          },
+          "Customer 10",
+          {
+            "decimal": "4.000000000"
+          },
+          "RETAIL"
+        ],
+        [
+          {
+            "decimal": "3.000000000"
+          },
+          "Customer 11",
+          {
+            "decimal": "14.000000000"
+          },
+          "BUSINESS"
+        ],
+        [
+          {
+            "decimal": "3.000000000"
+          },
+          "Customer 11",
+          {
+            "decimal": "24.000000000"
+          },
+          "BUSINESS"
+        ],
+        [
+          {
+            "decimal": "3.000000000"
+          },
+          "Customer 11",
+          {
+            "decimal": "4.000000000"
+          },
+          "BUSINESS"
+        ],
+        [
+          {
+            "decimal": "3.000000000"
+          },
+          "Customer 12",
+          {
+            "decimal": "14.000000000"
+          },
+          "RETAIL"
+        ],
+        [
+          {
+            "decimal": "3.000000000"
+          },
+          "Customer 12",
+          {
+            "decimal": "24.000000000"
+          },
+          "RETAIL"
+        ],
+        [
+          {
+            "decimal": "3.000000000"
+          },
+          "Customer 12",
+          {
+            "decimal": "4.000000000"
+          },
+          "RETAIL"
+        ],
+        [
+          {
+            "decimal": "3.000000000"
+          },
+          "Customer 2",
+          {
+            "decimal": "14.000000000"
+          },
+          "RETAIL"
+        ],
+        [
+          {
+            "decimal": "3.000000000"
+          },
+          "Customer 2",
+          {
+            "decimal": "24.000000000"
+          },
+          "RETAIL"
+        ],
+        [
+          {
+            "decimal": "3.000000000"
+          },
+          "Customer 2",
+          {
+            "decimal": "4.000000000"
+          },
+          "RETAIL"
+        ],
+        [
+          {
+            "decimal": "3.000000000"
+          },
+          "Customer 3",
+          {
+            "decimal": "14.000000000"
+          },
+          "BUSINESS"
+        ],
+        [
+          {
+            "decimal": "3.000000000"
+          },
+          "Customer 3",
+          {
+            "decimal": "24.000000000"
+          },
+          "BUSINESS"
+        ],
+        [
+          {
+            "decimal": "3.000000000"
+          },
+          "Customer 3",
+          {
+            "decimal": "4.000000000"
+          },
+          "BUSINESS"
+        ],
+        [
+          {
+            "decimal": "3.000000000"
+          },
+          "Customer 4",
+          {
+            "decimal": "14.000000000"
+          },
+          "RETAIL"
+        ],
+        [
+          {
+            "decimal": "3.000000000"
+          },
+          "Customer 4",
+          {
+            "decimal": "24.000000000"
+          },
+          "RETAIL"
+        ],
+        [
+          {
+            "decimal": "3.000000000"
+          },
+          "Customer 4",
+          {
+            "decimal": "4.000000000"
+          },
+          "RETAIL"
+        ],
+        [
+          {
+            "decimal": "3.000000000"
+          },
+          "Customer 5",
+          {
+            "decimal": "14.000000000"
+          },
+          "BUSINESS"
+        ],
+        [
+          {
+            "decimal": "3.000000000"
+          },
+          "Customer 5",
+          {
+            "decimal": "24.000000000"
+          },
+          "BUSINESS"
+        ],
+        [
+          {
+            "decimal": "3.000000000"
+          },
+          "Customer 5",
+          {
+            "decimal": "4.000000000"
+          },
+          "BUSINESS"
+        ],
+        [
+          {
+            "decimal": "3.000000000"
+          },
+          "Customer 6",
+          {
+            "decimal": "14.000000000"
+          },
+          "RETAIL"
+        ],
+        [
+          {
+            "decimal": "3.000000000"
+          },
+          "Customer 6",
+          {
+            "decimal": "24.000000000"
+          },
+          "RETAIL"
+        ],
+        [
+          {
+            "decimal": "3.000000000"
+          },
+          "Customer 6",
+          {
+            "decimal": "4.000000000"
+          },
+          "RETAIL"
+        ],
+        [
+          {
+            "decimal": "3.000000000"
+          },
+          "Customer 7",
+          {
+            "decimal": "14.000000000"
+          },
+          "BUSINESS"
+        ],
+        [
+          {
+            "decimal": "3.000000000"
+          },
+          "Customer 7",
+          {
+            "decimal": "24.000000000"
+          },
+          "BUSINESS"
+        ],
+        [
+          {
+            "decimal": "3.000000000"
+          },
+          "Customer 7",
+          {
+            "decimal": "4.000000000"
+          },
+          "BUSINESS"
+        ],
+        [
+          {
+            "decimal": "3.000000000"
+          },
+          "Customer 8",
+          {
+            "decimal": "14.000000000"
+          },
+          "RETAIL"
+        ],
+        [
+          {
+            "decimal": "3.000000000"
+          },
+          "Customer 8",
+          {
+            "decimal": "24.000000000"
+          },
+          "RETAIL"
+        ],
+        [
+          {
+            "decimal": "3.000000000"
+          },
+          "Customer 8",
+          {
+            "decimal": "4.000000000"
+          },
+          "RETAIL"
+        ],
+        [
+          {
+            "decimal": "3.000000000"
+          },
+          "Customer 9",
+          {
+            "decimal": "14.000000000"
+          },
+          "BUSINESS"
+        ],
+        [
+          {
+            "decimal": "3.000000000"
+          },
+          "Customer 9",
+          {
+            "decimal": "24.000000000"
+          },
+          "BUSINESS"
+        ],
+        [
+          {
+            "decimal": "3.000000000"
+          },
+          "Customer 9",
+          {
+            "decimal": "4.000000000"
+          },
+          "BUSINESS"
+        ],
+        [
+          {
+            "decimal": "4.000000000"
+          },
+          "Customer 1",
+          {
+            "decimal": "15.000000000"
+          },
+          "BUSINESS"
+        ],
+        [
+          {
+            "decimal": "4.000000000"
+          },
+          "Customer 1",
+          {
+            "decimal": "25.000000000"
+          },
+          "BUSINESS"
+        ],
+        [
+          {
+            "decimal": "4.000000000"
+          },
+          "Customer 1",
+          {
+            "decimal": "5.000000000"
+          },
+          "BUSINESS"
+        ],
+        [
+          {
+            "decimal": "4.000000000"
+          },
+          "Customer 10",
+          {
+            "decimal": "15.000000000"
+          },
+          "RETAIL"
+        ],
+        [
+          {
+            "decimal": "4.000000000"
+          },
+          "Customer 10",
+          {
+            "decimal": "25.000000000"
+          },
+          "RETAIL"
+        ],
+        [
+          {
+            "decimal": "4.000000000"
+          },
+          "Customer 10",
+          {
+            "decimal": "5.000000000"
+          },
+          "RETAIL"
+        ],
+        [
+          {
+            "decimal": "4.000000000"
+          },
+          "Customer 11",
+          {
+            "decimal": "15.000000000"
+          },
+          "BUSINESS"
+        ],
+        [
+          {
+            "decimal": "4.000000000"
+          },
+          "Customer 11",
+          {
+            "decimal": "25.000000000"
+          },
+          "BUSINESS"
+        ],
+        [
+          {
+            "decimal": "4.000000000"
+          },
+          "Customer 11",
+          {
+            "decimal": "5.000000000"
+          },
+          "BUSINESS"
+        ],
+        [
+          {
+            "decimal": "4.000000000"
+          },
+          "Customer 12",
+          {
+            "decimal": "15.000000000"
+          },
+          "RETAIL"
+        ],
+        [
+          {
+            "decimal": "4.000000000"
+          },
+          "Customer 12",
+          {
+            "decimal": "25.000000000"
+          },
+          "RETAIL"
+        ],
+        [
+          {
+            "decimal": "4.000000000"
+          },
+          "Customer 12",
+          {
+            "decimal": "5.000000000"
+          },
+          "RETAIL"
+        ],
+        [
+          {
+            "decimal": "4.000000000"
+          },
+          "Customer 2",
+          {
+            "decimal": "15.000000000"
+          },
+          "RETAIL"
+        ],
+        [
+          {
+            "decimal": "4.000000000"
+          },
+          "Customer 2",
+          {
+            "decimal": "25.000000000"
+          },
+          "RETAIL"
+        ],
+        [
+          {
+            "decimal": "4.000000000"
+          },
+          "Customer 2",
+          {
+            "decimal": "5.000000000"
+          },
+          "RETAIL"
+        ],
+        [
+          {
+            "decimal": "4.000000000"
+          },
+          "Customer 3",
+          {
+            "decimal": "15.000000000"
+          },
+          "BUSINESS"
+        ],
+        [
+          {
+            "decimal": "4.000000000"
+          },
+          "Customer 3",
+          {
+            "decimal": "25.000000000"
+          },
+          "BUSINESS"
+        ],
+        [
+          {
+            "decimal": "4.000000000"
+          },
+          "Customer 3",
+          {
+            "decimal": "5.000000000"
+          },
+          "BUSINESS"
+        ],
+        [
+          {
+            "decimal": "4.000000000"
+          },
+          "Customer 4",
+          {
+            "decimal": "15.000000000"
+          },
+          "RETAIL"
+        ],
+        [
+          {
+            "decimal": "4.000000000"
+          },
+          "Customer 4",
+          {
+            "decimal": "25.000000000"
+          },
+          "RETAIL"
+        ],
+        [
+          {
+            "decimal": "4.000000000"
+          },
+          "Customer 4",
+          {
+            "decimal": "5.000000000"
+          },
+          "RETAIL"
+        ],
+        [
+          {
+            "decimal": "4.000000000"
+          },
+          "Customer 5",
+          {
+            "decimal": "15.000000000"
+          },
+          "BUSINESS"
+        ],
+        [
+          {
+            "decimal": "4.000000000"
+          },
+          "Customer 5",
+          {
+            "decimal": "25.000000000"
+          },
+          "BUSINESS"
+        ],
+        [
+          {
+            "decimal": "4.000000000"
+          },
+          "Customer 5",
+          {
+            "decimal": "5.000000000"
+          },
+          "BUSINESS"
+        ],
+        [
+          {
+            "decimal": "4.000000000"
+          },
+          "Customer 6",
+          {
+            "decimal": "15.000000000"
+          },
+          "RETAIL"
+        ],
+        [
+          {
+            "decimal": "4.000000000"
+          },
+          "Customer 6",
+          {
+            "decimal": "25.000000000"
+          },
+          "RETAIL"
+        ],
+        [
+          {
+            "decimal": "4.000000000"
+          },
+          "Customer 6",
+          {
+            "decimal": "5.000000000"
+          },
+          "RETAIL"
+        ],
+        [
+          {
+            "decimal": "4.000000000"
+          },
+          "Customer 7",
+          {
+            "decimal": "15.000000000"
+          },
+          "BUSINESS"
+        ],
+        [
+          {
+            "decimal": "4.000000000"
+          },
+          "Customer 7",
+          {
+            "decimal": "25.000000000"
+          },
+          "BUSINESS"
+        ],
+        [
+          {
+            "decimal": "4.000000000"
+          },
+          "Customer 7",
+          {
+            "decimal": "5.000000000"
+          },
+          "BUSINESS"
+        ],
+        [
+          {
+            "decimal": "4.000000000"
+          },
+          "Customer 8",
+          {
+            "decimal": "15.000000000"
+          },
+          "RETAIL"
+        ],
+        [
+          {
+            "decimal": "4.000000000"
+          },
+          "Customer 8",
+          {
+            "decimal": "25.000000000"
+          },
+          "RETAIL"
+        ],
+        [
+          {
+            "decimal": "4.000000000"
+          },
+          "Customer 8",
+          {
+            "decimal": "5.000000000"
+          },
+          "RETAIL"
+        ],
+        [
+          {
+            "decimal": "4.000000000"
+          },
+          "Customer 9",
+          {
+            "decimal": "15.000000000"
+          },
+          "BUSINESS"
+        ],
+        [
+          {
+            "decimal": "4.000000000"
+          },
+          "Customer 9",
+          {
+            "decimal": "25.000000000"
+          },
+          "BUSINESS"
+        ],
+        [
+          {
+            "decimal": "4.000000000"
+          },
+          "Customer 9",
+          {
+            "decimal": "5.000000000"
+          },
+          "BUSINESS"
+        ],
+        [
+          {
+            "decimal": "5.000000000"
+          },
+          "Customer 1",
+          {
+            "decimal": "16.000000000"
+          },
+          "BUSINESS"
+        ],
+        [
+          {
+            "decimal": "5.000000000"
+          },
+          "Customer 1",
+          {
+            "decimal": "26.000000000"
+          },
+          "BUSINESS"
+        ],
+        [
+          {
+            "decimal": "5.000000000"
+          },
+          "Customer 1",
+          {
+            "decimal": "6.000000000"
+          },
+          "BUSINESS"
+        ],
+        [
+          {
+            "decimal": "5.000000000"
+          },
+          "Customer 10",
+          {
+            "decimal": "16.000000000"
+          },
+          "RETAIL"
+        ],
+        [
+          {
+            "decimal": "5.000000000"
+          },
+          "Customer 10",
+          {
+            "decimal": "26.000000000"
+          },
+          "RETAIL"
+        ],
+        [
+          {
+            "decimal": "5.000000000"
+          },
+          "Customer 10",
+          {
+            "decimal": "6.000000000"
+          },
+          "RETAIL"
+        ],
+        [
+          {
+            "decimal": "5.000000000"
+          },
+          "Customer 11",
+          {
+            "decimal": "16.000000000"
+          },
+          "BUSINESS"
+        ],
+        [
+          {
+            "decimal": "5.000000000"
+          },
+          "Customer 11",
+          {
+            "decimal": "26.000000000"
+          },
+          "BUSINESS"
+        ],
+        [
+          {
+            "decimal": "5.000000000"
+          },
+          "Customer 11",
+          {
+            "decimal": "6.000000000"
+          },
+          "BUSINESS"
+        ],
+        [
+          {
+            "decimal": "5.000000000"
+          },
+          "Customer 12",
+          {
+            "decimal": "16.000000000"
+          },
+          "RETAIL"
+        ],
+        [
+          {
+            "decimal": "5.000000000"
+          },
+          "Customer 12",
+          {
+            "decimal": "26.000000000"
+          },
+          "RETAIL"
+        ],
+        [
+          {
+            "decimal": "5.000000000"
+          },
+          "Customer 12",
+          {
+            "decimal": "6.000000000"
+          },
+          "RETAIL"
+        ],
+        [
+          {
+            "decimal": "5.000000000"
+          },
+          "Customer 2",
+          {
+            "decimal": "16.000000000"
+          },
+          "RETAIL"
+        ],
+        [
+          {
+            "decimal": "5.000000000"
+          },
+          "Customer 2",
+          {
+            "decimal": "26.000000000"
+          },
+          "RETAIL"
+        ],
+        [
+          {
+            "decimal": "5.000000000"
+          },
+          "Customer 2",
+          {
+            "decimal": "6.000000000"
+          },
+          "RETAIL"
+        ],
+        [
+          {
+            "decimal": "5.000000000"
+          },
+          "Customer 3",
+          {
+            "decimal": "16.000000000"
+          },
+          "BUSINESS"
+        ],
+        [
+          {
+            "decimal": "5.000000000"
+          },
+          "Customer 3",
+          {
+            "decimal": "26.000000000"
+          },
+          "BUSINESS"
+        ],
+        [
+          {
+            "decimal": "5.000000000"
+          },
+          "Customer 3",
+          {
+            "decimal": "6.000000000"
+          },
+          "BUSINESS"
+        ],
+        [
+          {
+            "decimal": "5.000000000"
+          },
+          "Customer 4",
+          {
+            "decimal": "16.000000000"
+          },
+          "RETAIL"
+        ],
+        [
+          {
+            "decimal": "5.000000000"
+          },
+          "Customer 4",
+          {
+            "decimal": "26.000000000"
+          },
+          "RETAIL"
+        ],
+        [
+          {
+            "decimal": "5.000000000"
+          },
+          "Customer 4",
+          {
+            "decimal": "6.000000000"
+          },
+          "RETAIL"
+        ],
+        [
+          {
+            "decimal": "5.000000000"
+          },
+          "Customer 5",
+          {
+            "decimal": "16.000000000"
+          },
+          "BUSINESS"
+        ],
+        [
+          {
+            "decimal": "5.000000000"
+          },
+          "Customer 5",
+          {
+            "decimal": "26.000000000"
+          },
+          "BUSINESS"
+        ],
+        [
+          {
+            "decimal": "5.000000000"
+          },
+          "Customer 5",
+          {
+            "decimal": "6.000000000"
+          },
+          "BUSINESS"
+        ],
+        [
+          {
+            "decimal": "5.000000000"
+          },
+          "Customer 6",
+          {
+            "decimal": "16.000000000"
+          },
+          "RETAIL"
+        ],
+        [
+          {
+            "decimal": "5.000000000"
+          },
+          "Customer 6",
+          {
+            "decimal": "26.000000000"
+          },
+          "RETAIL"
+        ],
+        [
+          {
+            "decimal": "5.000000000"
+          },
+          "Customer 6",
+          {
+            "decimal": "6.000000000"
+          },
+          "RETAIL"
+        ],
+        [
+          {
+            "decimal": "5.000000000"
+          },
+          "Customer 7",
+          {
+            "decimal": "16.000000000"
+          },
+          "BUSINESS"
+        ],
+        [
+          {
+            "decimal": "5.000000000"
+          },
+          "Customer 7",
+          {
+            "decimal": "26.000000000"
+          },
+          "BUSINESS"
+        ],
+        [
+          {
+            "decimal": "5.000000000"
+          },
+          "Customer 7",
+          {
+            "decimal": "6.000000000"
+          },
+          "BUSINESS"
+        ],
+        [
+          {
+            "decimal": "5.000000000"
+          },
+          "Customer 8",
+          {
+            "decimal": "16.000000000"
+          },
+          "RETAIL"
+        ],
+        [
+          {
+            "decimal": "5.000000000"
+          },
+          "Customer 8",
+          {
+            "decimal": "26.000000000"
+          },
+          "RETAIL"
+        ],
+        [
+          {
+            "decimal": "5.000000000"
+          },
+          "Customer 8",
+          {
+            "decimal": "6.000000000"
+          },
+          "RETAIL"
+        ],
+        [
+          {
+            "decimal": "5.000000000"
+          },
+          "Customer 9",
+          {
+            "decimal": "16.000000000"
+          },
+          "BUSINESS"
+        ],
+        [
+          {
+            "decimal": "5.000000000"
+          },
+          "Customer 9",
+          {
+            "decimal": "26.000000000"
+          },
+          "BUSINESS"
+        ],
+        [
+          {
+            "decimal": "5.000000000"
+          },
+          "Customer 9",
+          {
+            "decimal": "6.000000000"
+          },
+          "BUSINESS"
+        ],
+        [
+          {
+            "decimal": "6.000000000"
+          },
+          "Customer 1",
+          {
+            "decimal": "17.000000000"
+          },
+          "BUSINESS"
+        ],
+        [
+          {
+            "decimal": "6.000000000"
+          },
+          "Customer 1",
+          {
+            "decimal": "27.000000000"
+          },
+          "BUSINESS"
+        ],
+        [
+          {
+            "decimal": "6.000000000"
+          },
+          "Customer 1",
+          {
+            "decimal": "7.000000000"
+          },
+          "BUSINESS"
+        ],
+        [
+          {
+            "decimal": "6.000000000"
+          },
+          "Customer 10",
+          {
+            "decimal": "17.000000000"
+          },
+          "RETAIL"
+        ],
+        [
+          {
+            "decimal": "6.000000000"
+          },
+          "Customer 10",
+          {
+            "decimal": "27.000000000"
+          },
+          "RETAIL"
+        ],
+        [
+          {
+            "decimal": "6.000000000"
+          },
+          "Customer 10",
+          {
+            "decimal": "7.000000000"
+          },
+          "RETAIL"
+        ],
+        [
+          {
+            "decimal": "6.000000000"
+          },
+          "Customer 11",
+          {
+            "decimal": "17.000000000"
+          },
+          "BUSINESS"
+        ],
+        [
+          {
+            "decimal": "6.000000000"
+          },
+          "Customer 11",
+          {
+            "decimal": "27.000000000"
+          },
+          "BUSINESS"
+        ],
+        [
+          {
+            "decimal": "6.000000000"
+          },
+          "Customer 11",
+          {
+            "decimal": "7.000000000"
+          },
+          "BUSINESS"
+        ],
+        [
+          {
+            "decimal": "6.000000000"
+          },
+          "Customer 12",
+          {
+            "decimal": "17.000000000"
+          },
+          "RETAIL"
+        ],
+        [
+          {
+            "decimal": "6.000000000"
+          },
+          "Customer 12",
+          {
+            "decimal": "27.000000000"
+          },
+          "RETAIL"
+        ],
+        [
+          {
+            "decimal": "6.000000000"
+          },
+          "Customer 12",
+          {
+            "decimal": "7.000000000"
+          },
+          "RETAIL"
+        ],
+        [
+          {
+            "decimal": "6.000000000"
+          },
+          "Customer 2",
+          {
+            "decimal": "17.000000000"
+          },
+          "RETAIL"
+        ],
+        [
+          {
+            "decimal": "6.000000000"
+          },
+          "Customer 2",
+          {
+            "decimal": "27.000000000"
+          },
+          "RETAIL"
+        ],
+        [
+          {
+            "decimal": "6.000000000"
+          },
+          "Customer 2",
+          {
+            "decimal": "7.000000000"
+          },
+          "RETAIL"
+        ],
+        [
+          {
+            "decimal": "6.000000000"
+          },
+          "Customer 3",
+          {
+            "decimal": "17.000000000"
+          },
+          "BUSINESS"
+        ],
+        [
+          {
+            "decimal": "6.000000000"
+          },
+          "Customer 3",
+          {
+            "decimal": "27.000000000"
+          },
+          "BUSINESS"
+        ],
+        [
+          {
+            "decimal": "6.000000000"
+          },
+          "Customer 3",
+          {
+            "decimal": "7.000000000"
+          },
+          "BUSINESS"
+        ],
+        [
+          {
+            "decimal": "6.000000000"
+          },
+          "Customer 4",
+          {
+            "decimal": "17.000000000"
+          },
+          "RETAIL"
+        ],
+        [
+          {
+            "decimal": "6.000000000"
+          },
+          "Customer 4",
+          {
+            "decimal": "27.000000000"
+          },
+          "RETAIL"
+        ],
+        [
+          {
+            "decimal": "6.000000000"
+          },
+          "Customer 4",
+          {
+            "decimal": "7.000000000"
+          },
+          "RETAIL"
+        ],
+        [
+          {
+            "decimal": "6.000000000"
+          },
+          "Customer 5",
+          {
+            "decimal": "17.000000000"
+          },
+          "BUSINESS"
+        ],
+        [
+          {
+            "decimal": "6.000000000"
+          },
+          "Customer 5",
+          {
+            "decimal": "27.000000000"
+          },
+          "BUSINESS"
+        ],
+        [
+          {
+            "decimal": "6.000000000"
+          },
+          "Customer 5",
+          {
+            "decimal": "7.000000000"
+          },
+          "BUSINESS"
+        ],
+        [
+          {
+            "decimal": "6.000000000"
+          },
+          "Customer 6",
+          {
+            "decimal": "17.000000000"
+          },
+          "RETAIL"
+        ],
+        [
+          {
+            "decimal": "6.000000000"
+          },
+          "Customer 6",
+          {
+            "decimal": "27.000000000"
+          },
+          "RETAIL"
+        ],
+        [
+          {
+            "decimal": "6.000000000"
+          },
+          "Customer 6",
+          {
+            "decimal": "7.000000000"
+          },
+          "RETAIL"
+        ],
+        [
+          {
+            "decimal": "6.000000000"
+          },
+          "Customer 7",
+          {
+            "decimal": "17.000000000"
+          },
+          "BUSINESS"
+        ],
+        [
+          {
+            "decimal": "6.000000000"
+          },
+          "Customer 7",
+          {
+            "decimal": "27.000000000"
+          },
+          "BUSINESS"
+        ],
+        [
+          {
+            "decimal": "6.000000000"
+          },
+          "Customer 7",
+          {
+            "decimal": "7.000000000"
+          },
+          "BUSINESS"
+        ],
+        [
+          {
+            "decimal": "6.000000000"
+          },
+          "Customer 8",
+          {
+            "decimal": "17.000000000"
+          },
+          "RETAIL"
+        ],
+        [
+          {
+            "decimal": "6.000000000"
+          },
+          "Customer 8",
+          {
+            "decimal": "27.000000000"
+          },
+          "RETAIL"
+        ],
+        [
+          {
+            "decimal": "6.000000000"
+          },
+          "Customer 8",
+          {
+            "decimal": "7.000000000"
+          },
+          "RETAIL"
+        ],
+        [
+          {
+            "decimal": "6.000000000"
+          },
+          "Customer 9",
+          {
+            "decimal": "17.000000000"
+          },
+          "BUSINESS"
+        ],
+        [
+          {
+            "decimal": "6.000000000"
+          },
+          "Customer 9",
+          {
+            "decimal": "27.000000000"
+          },
+          "BUSINESS"
+        ],
+        [
+          {
+            "decimal": "6.000000000"
+          },
+          "Customer 9",
+          {
+            "decimal": "7.000000000"
+          },
+          "BUSINESS"
+        ],
+        [
+          {
+            "decimal": "7.000000000"
+          },
+          "Customer 1",
+          {
+            "decimal": "18.000000000"
+          },
+          "BUSINESS"
+        ],
+        [
+          {
+            "decimal": "7.000000000"
+          },
+          "Customer 1",
+          {
+            "decimal": "28.000000000"
+          },
+          "BUSINESS"
+        ],
+        [
+          {
+            "decimal": "7.000000000"
+          },
+          "Customer 1",
+          {
+            "decimal": "8.000000000"
+          },
+          "BUSINESS"
+        ],
+        [
+          {
+            "decimal": "7.000000000"
+          },
+          "Customer 10",
+          {
+            "decimal": "18.000000000"
+          },
+          "RETAIL"
+        ],
+        [
+          {
+            "decimal": "7.000000000"
+          },
+          "Customer 10",
+          {
+            "decimal": "28.000000000"
+          },
+          "RETAIL"
+        ],
+        [
+          {
+            "decimal": "7.000000000"
+          },
+          "Customer 10",
+          {
+            "decimal": "8.000000000"
+          },
+          "RETAIL"
+        ],
+        [
+          {
+            "decimal": "7.000000000"
+          },
+          "Customer 11",
+          {
+            "decimal": "18.000000000"
+          },
+          "BUSINESS"
+        ],
+        [
+          {
+            "decimal": "7.000000000"
+          },
+          "Customer 11",
+          {
+            "decimal": "28.000000000"
+          },
+          "BUSINESS"
+        ],
+        [
+          {
+            "decimal": "7.000000000"
+          },
+          "Customer 11",
+          {
+            "decimal": "8.000000000"
+          },
+          "BUSINESS"
+        ],
+        [
+          {
+            "decimal": "7.000000000"
+          },
+          "Customer 12",
+          {
+            "decimal": "18.000000000"
+          },
+          "RETAIL"
+        ],
+        [
+          {
+            "decimal": "7.000000000"
+          },
+          "Customer 12",
+          {
+            "decimal": "28.000000000"
+          },
+          "RETAIL"
+        ],
+        [
+          {
+            "decimal": "7.000000000"
+          },
+          "Customer 12",
+          {
+            "decimal": "8.000000000"
+          },
+          "RETAIL"
+        ],
+        [
+          {
+            "decimal": "7.000000000"
+          },
+          "Customer 2",
+          {
+            "decimal": "18.000000000"
+          },
+          "RETAIL"
+        ],
+        [
+          {
+            "decimal": "7.000000000"
+          },
+          "Customer 2",
+          {
+            "decimal": "28.000000000"
+          },
+          "RETAIL"
+        ],
+        [
+          {
+            "decimal": "7.000000000"
+          },
+          "Customer 2",
+          {
+            "decimal": "8.000000000"
+          },
+          "RETAIL"
+        ],
+        [
+          {
+            "decimal": "7.000000000"
+          },
+          "Customer 3",
+          {
+            "decimal": "18.000000000"
+          },
+          "BUSINESS"
+        ],
+        [
+          {
+            "decimal": "7.000000000"
+          },
+          "Customer 3",
+          {
+            "decimal": "28.000000000"
+          },
+          "BUSINESS"
+        ],
+        [
+          {
+            "decimal": "7.000000000"
+          },
+          "Customer 3",
+          {
+            "decimal": "8.000000000"
+          },
+          "BUSINESS"
+        ],
+        [
+          {
+            "decimal": "7.000000000"
+          },
+          "Customer 4",
+          {
+            "decimal": "18.000000000"
+          },
+          "RETAIL"
+        ],
+        [
+          {
+            "decimal": "7.000000000"
+          },
+          "Customer 4",
+          {
+            "decimal": "28.000000000"
+          },
+          "RETAIL"
+        ],
+        [
+          {
+            "decimal": "7.000000000"
+          },
+          "Customer 4",
+          {
+            "decimal": "8.000000000"
+          },
+          "RETAIL"
+        ],
+        [
+          {
+            "decimal": "7.000000000"
+          },
+          "Customer 5",
+          {
+            "decimal": "18.000000000"
+          },
+          "BUSINESS"
+        ],
+        [
+          {
+            "decimal": "7.000000000"
+          },
+          "Customer 5",
+          {
+            "decimal": "28.000000000"
+          },
+          "BUSINESS"
+        ],
+        [
+          {
+            "decimal": "7.000000000"
+          },
+          "Customer 5",
+          {
+            "decimal": "8.000000000"
+          },
+          "BUSINESS"
+        ],
+        [
+          {
+            "decimal": "7.000000000"
+          },
+          "Customer 6",
+          {
+            "decimal": "18.000000000"
+          },
+          "RETAIL"
+        ],
+        [
+          {
+            "decimal": "7.000000000"
+          },
+          "Customer 6",
+          {
+            "decimal": "28.000000000"
+          },
+          "RETAIL"
+        ],
+        [
+          {
+            "decimal": "7.000000000"
+          },
+          "Customer 6",
+          {
+            "decimal": "8.000000000"
+          },
+          "RETAIL"
+        ],
+        [
+          {
+            "decimal": "7.000000000"
+          },
+          "Customer 7",
+          {
+            "decimal": "18.000000000"
+          },
+          "BUSINESS"
+        ],
+        [
+          {
+            "decimal": "7.000000000"
+          },
+          "Customer 7",
+          {
+            "decimal": "28.000000000"
+          },
+          "BUSINESS"
+        ],
+        [
+          {
+            "decimal": "7.000000000"
+          },
+          "Customer 7",
+          {
+            "decimal": "8.000000000"
+          },
+          "BUSINESS"
+        ],
+        [
+          {
+            "decimal": "7.000000000"
+          },
+          "Customer 8",
+          {
+            "decimal": "18.000000000"
+          },
+          "RETAIL"
+        ],
+        [
+          {
+            "decimal": "7.000000000"
+          },
+          "Customer 8",
+          {
+            "decimal": "28.000000000"
+          },
+          "RETAIL"
+        ],
+        [
+          {
+            "decimal": "7.000000000"
+          },
+          "Customer 8",
+          {
+            "decimal": "8.000000000"
+          },
+          "RETAIL"
+        ],
+        [
+          {
+            "decimal": "7.000000000"
+          },
+          "Customer 9",
+          {
+            "decimal": "18.000000000"
+          },
+          "BUSINESS"
+        ],
+        [
+          {
+            "decimal": "7.000000000"
+          },
+          "Customer 9",
+          {
+            "decimal": "28.000000000"
+          },
+          "BUSINESS"
+        ],
+        [
+          {
+            "decimal": "7.000000000"
+          },
+          "Customer 9",
+          {
+            "decimal": "8.000000000"
+          },
+          "BUSINESS"
+        ],
+        [
+          {
+            "decimal": "8.000000000"
+          },
+          "Customer 1",
+          {
+            "decimal": "19.000000000"
+          },
+          "BUSINESS"
+        ],
+        [
+          {
+            "decimal": "8.000000000"
+          },
+          "Customer 1",
+          {
+            "decimal": "29.000000000"
+          },
+          "BUSINESS"
+        ],
+        [
+          {
+            "decimal": "8.000000000"
+          },
+          "Customer 1",
+          {
+            "decimal": "9.000000000"
+          },
+          "BUSINESS"
+        ],
+        [
+          {
+            "decimal": "8.000000000"
+          },
+          "Customer 10",
+          {
+            "decimal": "19.000000000"
+          },
+          "RETAIL"
+        ],
+        [
+          {
+            "decimal": "8.000000000"
+          },
+          "Customer 10",
+          {
+            "decimal": "29.000000000"
+          },
+          "RETAIL"
+        ],
+        [
+          {
+            "decimal": "8.000000000"
+          },
+          "Customer 10",
+          {
+            "decimal": "9.000000000"
+          },
+          "RETAIL"
+        ],
+        [
+          {
+            "decimal": "8.000000000"
+          },
+          "Customer 11",
+          {
+            "decimal": "19.000000000"
+          },
+          "BUSINESS"
+        ],
+        [
+          {
+            "decimal": "8.000000000"
+          },
+          "Customer 11",
+          {
+            "decimal": "29.000000000"
+          },
+          "BUSINESS"
+        ],
+        [
+          {
+            "decimal": "8.000000000"
+          },
+          "Customer 11",
+          {
+            "decimal": "9.000000000"
+          },
+          "BUSINESS"
+        ],
+        [
+          {
+            "decimal": "8.000000000"
+          },
+          "Customer 12",
+          {
+            "decimal": "19.000000000"
+          },
+          "RETAIL"
+        ],
+        [
+          {
+            "decimal": "8.000000000"
+          },
+          "Customer 12",
+          {
+            "decimal": "29.000000000"
+          },
+          "RETAIL"
+        ],
+        [
+          {
+            "decimal": "8.000000000"
+          },
+          "Customer 12",
+          {
+            "decimal": "9.000000000"
+          },
+          "RETAIL"
+        ],
+        [
+          {
+            "decimal": "8.000000000"
+          },
+          "Customer 2",
+          {
+            "decimal": "19.000000000"
+          },
+          "RETAIL"
+        ],
+        [
+          {
+            "decimal": "8.000000000"
+          },
+          "Customer 2",
+          {
+            "decimal": "29.000000000"
+          },
+          "RETAIL"
+        ],
+        [
+          {
+            "decimal": "8.000000000"
+          },
+          "Customer 2",
+          {
+            "decimal": "9.000000000"
+          },
+          "RETAIL"
+        ],
+        [
+          {
+            "decimal": "8.000000000"
+          },
+          "Customer 3",
+          {
+            "decimal": "19.000000000"
+          },
+          "BUSINESS"
+        ],
+        [
+          {
+            "decimal": "8.000000000"
+          },
+          "Customer 3",
+          {
+            "decimal": "29.000000000"
+          },
+          "BUSINESS"
+        ],
+        [
+          {
+            "decimal": "8.000000000"
+          },
+          "Customer 3",
+          {
+            "decimal": "9.000000000"
+          },
+          "BUSINESS"
+        ],
+        [
+          {
+            "decimal": "8.000000000"
+          },
+          "Customer 4",
+          {
+            "decimal": "19.000000000"
+          },
+          "RETAIL"
+        ],
+        [
+          {
+            "decimal": "8.000000000"
+          },
+          "Customer 4",
+          {
+            "decimal": "29.000000000"
+          },
+          "RETAIL"
+        ],
+        [
+          {
+            "decimal": "8.000000000"
+          },
+          "Customer 4",
+          {
+            "decimal": "9.000000000"
+          },
+          "RETAIL"
+        ],
+        [
+          {
+            "decimal": "8.000000000"
+          },
+          "Customer 5",
+          {
+            "decimal": "19.000000000"
+          },
+          "BUSINESS"
+        ],
+        [
+          {
+            "decimal": "8.000000000"
+          },
+          "Customer 5",
+          {
+            "decimal": "29.000000000"
+          },
+          "BUSINESS"
+        ],
+        [
+          {
+            "decimal": "8.000000000"
+          },
+          "Customer 5",
+          {
+            "decimal": "9.000000000"
+          },
+          "BUSINESS"
+        ],
+        [
+          {
+            "decimal": "8.000000000"
+          },
+          "Customer 6",
+          {
+            "decimal": "19.000000000"
+          },
+          "RETAIL"
+        ],
+        [
+          {
+            "decimal": "8.000000000"
+          },
+          "Customer 6",
+          {
+            "decimal": "29.000000000"
+          },
+          "RETAIL"
+        ],
+        [
+          {
+            "decimal": "8.000000000"
+          },
+          "Customer 6",
+          {
+            "decimal": "9.000000000"
+          },
+          "RETAIL"
+        ],
+        [
+          {
+            "decimal": "8.000000000"
+          },
+          "Customer 7",
+          {
+            "decimal": "19.000000000"
+          },
+          "BUSINESS"
+        ],
+        [
+          {
+            "decimal": "8.000000000"
+          },
+          "Customer 7",
+          {
+            "decimal": "29.000000000"
+          },
+          "BUSINESS"
+        ],
+        [
+          {
+            "decimal": "8.000000000"
+          },
+          "Customer 7",
+          {
+            "decimal": "9.000000000"
+          },
+          "BUSINESS"
+        ],
+        [
+          {
+            "decimal": "8.000000000"
+          },
+          "Customer 8",
+          {
+            "decimal": "19.000000000"
+          },
+          "RETAIL"
+        ],
+        [
+          {
+            "decimal": "8.000000000"
+          },
+          "Customer 8",
+          {
+            "decimal": "29.000000000"
+          },
+          "RETAIL"
+        ],
+        [
+          {
+            "decimal": "8.000000000"
+          },
+          "Customer 8",
+          {
+            "decimal": "9.000000000"
+          },
+          "RETAIL"
+        ],
+        [
+          {
+            "decimal": "8.000000000"
+          },
+          "Customer 9",
+          {
+            "decimal": "19.000000000"
+          },
+          "BUSINESS"
+        ],
+        [
+          {
+            "decimal": "8.000000000"
+          },
+          "Customer 9",
+          {
+            "decimal": "29.000000000"
+          },
+          "BUSINESS"
+        ],
+        [
+          {
+            "decimal": "8.000000000"
+          },
+          "Customer 9",
+          {
+            "decimal": "9.000000000"
+          },
+          "BUSINESS"
+        ],
+        [
+          {
+            "decimal": "99.000000000"
+          },
+          "Customer 1",
+          {
+            "decimal": "10.000000000"
+          },
+          "BUSINESS"
+        ],
+        [
+          {
+            "decimal": "99.000000000"
+          },
+          "Customer 1",
+          {
+            "decimal": "20.000000000"
+          },
+          "BUSINESS"
+        ],
+        [
+          {
+            "decimal": "99.000000000"
+          },
+          "Customer 1",
+          {
+            "decimal": "30.000000000"
+          },
+          "BUSINESS"
+        ],
+        [
+          {
+            "decimal": "99.000000000"
+          },
+          "Customer 10",
+          {
+            "decimal": "10.000000000"
+          },
+          "RETAIL"
+        ],
+        [
+          {
+            "decimal": "99.000000000"
+          },
+          "Customer 10",
+          {
+            "decimal": "20.000000000"
+          },
+          "RETAIL"
+        ],
+        [
+          {
+            "decimal": "99.000000000"
+          },
+          "Customer 10",
+          {
+            "decimal": "30.000000000"
+          },
+          "RETAIL"
+        ],
+        [
+          {
+            "decimal": "99.000000000"
+          },
+          "Customer 11",
+          {
+            "decimal": "10.000000000"
+          },
+          "BUSINESS"
+        ],
+        [
+          {
+            "decimal": "99.000000000"
+          },
+          "Customer 11",
+          {
+            "decimal": "20.000000000"
+          },
+          "BUSINESS"
+        ],
+        [
+          {
+            "decimal": "99.000000000"
+          },
+          "Customer 11",
+          {
+            "decimal": "30.000000000"
+          },
+          "BUSINESS"
+        ],
+        [
+          {
+            "decimal": "99.000000000"
+          },
+          "Customer 12",
+          {
+            "decimal": "10.000000000"
+          },
+          "RETAIL"
+        ],
+        [
+          {
+            "decimal": "99.000000000"
+          },
+          "Customer 12",
+          {
+            "decimal": "20.000000000"
+          },
+          "RETAIL"
+        ],
+        [
+          {
+            "decimal": "99.000000000"
+          },
+          "Customer 12",
+          {
+            "decimal": "30.000000000"
+          },
+          "RETAIL"
+        ],
+        [
+          {
+            "decimal": "99.000000000"
+          },
+          "Customer 2",
+          {
+            "decimal": "10.000000000"
+          },
+          "RETAIL"
+        ],
+        [
+          {
+            "decimal": "99.000000000"
+          },
+          "Customer 2",
+          {
+            "decimal": "20.000000000"
+          },
+          "RETAIL"
+        ],
+        [
+          {
+            "decimal": "99.000000000"
+          },
+          "Customer 2",
+          {
+            "decimal": "30.000000000"
+          },
+          "RETAIL"
+        ],
+        [
+          {
+            "decimal": "99.000000000"
+          },
+          "Customer 3",
+          {
+            "decimal": "10.000000000"
+          },
+          "BUSINESS"
+        ],
+        [
+          {
+            "decimal": "99.000000000"
+          },
+          "Customer 3",
+          {
+            "decimal": "20.000000000"
+          },
+          "BUSINESS"
+        ],
+        [
+          {
+            "decimal": "99.000000000"
+          },
+          "Customer 3",
+          {
+            "decimal": "30.000000000"
+          },
+          "BUSINESS"
+        ],
+        [
+          {
+            "decimal": "99.000000000"
+          },
+          "Customer 4",
+          {
+            "decimal": "10.000000000"
+          },
+          "RETAIL"
+        ],
+        [
+          {
+            "decimal": "99.000000000"
+          },
+          "Customer 4",
+          {
+            "decimal": "20.000000000"
+          },
+          "RETAIL"
+        ],
+        [
+          {
+            "decimal": "99.000000000"
+          },
+          "Customer 4",
+          {
+            "decimal": "30.000000000"
+          },
+          "RETAIL"
+        ],
+        [
+          {
+            "decimal": "99.000000000"
+          },
+          "Customer 5",
+          {
+            "decimal": "10.000000000"
+          },
+          "BUSINESS"
+        ],
+        [
+          {
+            "decimal": "99.000000000"
+          },
+          "Customer 5",
+          {
+            "decimal": "20.000000000"
+          },
+          "BUSINESS"
+        ],
+        [
+          {
+            "decimal": "99.000000000"
+          },
+          "Customer 5",
+          {
+            "decimal": "30.000000000"
+          },
+          "BUSINESS"
+        ],
+        [
+          {
+            "decimal": "99.000000000"
+          },
+          "Customer 6",
+          {
+            "decimal": "10.000000000"
+          },
+          "RETAIL"
+        ],
+        [
+          {
+            "decimal": "99.000000000"
+          },
+          "Customer 6",
+          {
+            "decimal": "20.000000000"
+          },
+          "RETAIL"
+        ],
+        [
+          {
+            "decimal": "99.000000000"
+          },
+          "Customer 6",
+          {
+            "decimal": "30.000000000"
+          },
+          "RETAIL"
+        ],
+        [
+          {
+            "decimal": "99.000000000"
+          },
+          "Customer 7",
+          {
+            "decimal": "10.000000000"
+          },
+          "BUSINESS"
+        ],
+        [
+          {
+            "decimal": "99.000000000"
+          },
+          "Customer 7",
+          {
+            "decimal": "20.000000000"
+          },
+          "BUSINESS"
+        ],
+        [
+          {
+            "decimal": "99.000000000"
+          },
+          "Customer 7",
+          {
+            "decimal": "30.000000000"
+          },
+          "BUSINESS"
+        ],
+        [
+          {
+            "decimal": "99.000000000"
+          },
+          "Customer 8",
+          {
+            "decimal": "10.000000000"
+          },
+          "RETAIL"
+        ],
+        [
+          {
+            "decimal": "99.000000000"
+          },
+          "Customer 8",
+          {
+            "decimal": "20.000000000"
+          },
+          "RETAIL"
+        ],
+        [
+          {
+            "decimal": "99.000000000"
+          },
+          "Customer 8",
+          {
+            "decimal": "30.000000000"
+          },
+          "RETAIL"
+        ],
+        [
+          {
+            "decimal": "99.000000000"
+          },
+          "Customer 9",
+          {
+            "decimal": "10.000000000"
+          },
+          "BUSINESS"
+        ],
+        [
+          {
+            "decimal": "99.000000000"
+          },
+          "Customer 9",
+          {
+            "decimal": "20.000000000"
+          },
+          "BUSINESS"
+        ],
+        [
+          {
+            "decimal": "99.000000000"
+          },
+          "Customer 9",
+          {
+            "decimal": "30.000000000"
+          },
+          "BUSINESS"
+        ],
+        [
+          null,
+          "Customer 1",
+          {
+            "decimal": "1.000000000"
+          },
+          "BUSINESS"
+        ],
+        [
+          null,
+          "Customer 1",
+          {
+            "decimal": "11.000000000"
+          },
+          "BUSINESS"
+        ],
+        [
+          null,
+          "Customer 1",
+          {
+            "decimal": "21.000000000"
+          },
+          "BUSINESS"
+        ],
+        [
+          null,
+          "Customer 10",
+          {
+            "decimal": "1.000000000"
+          },
+          "RETAIL"
+        ],
+        [
+          null,
+          "Customer 10",
+          {
+            "decimal": "11.000000000"
+          },
+          "RETAIL"
+        ],
+        [
+          null,
+          "Customer 10",
+          {
+            "decimal": "21.000000000"
+          },
+          "RETAIL"
+        ],
+        [
+          null,
+          "Customer 11",
+          {
+            "decimal": "1.000000000"
+          },
+          "BUSINESS"
+        ],
+        [
+          null,
+          "Customer 11",
+          {
+            "decimal": "11.000000000"
+          },
+          "BUSINESS"
+        ],
+        [
+          null,
+          "Customer 11",
+          {
+            "decimal": "21.000000000"
+          },
+          "BUSINESS"
+        ],
+        [
+          null,
+          "Customer 12",
+          {
+            "decimal": "1.000000000"
+          },
+          "RETAIL"
+        ],
+        [
+          null,
+          "Customer 12",
+          {
+            "decimal": "11.000000000"
+          },
+          "RETAIL"
+        ],
+        [
+          null,
+          "Customer 12",
+          {
+            "decimal": "21.000000000"
+          },
+          "RETAIL"
+        ],
+        [
+          null,
+          "Customer 2",
+          {
+            "decimal": "1.000000000"
+          },
+          "RETAIL"
+        ],
+        [
+          null,
+          "Customer 2",
+          {
+            "decimal": "11.000000000"
+          },
+          "RETAIL"
+        ],
+        [
+          null,
+          "Customer 2",
+          {
+            "decimal": "21.000000000"
+          },
+          "RETAIL"
+        ],
+        [
+          null,
+          "Customer 3",
+          {
+            "decimal": "1.000000000"
+          },
+          "BUSINESS"
+        ],
+        [
+          null,
+          "Customer 3",
+          {
+            "decimal": "11.000000000"
+          },
+          "BUSINESS"
+        ],
+        [
+          null,
+          "Customer 3",
+          {
+            "decimal": "21.000000000"
+          },
+          "BUSINESS"
+        ],
+        [
+          null,
+          "Customer 4",
+          {
+            "decimal": "1.000000000"
+          },
+          "RETAIL"
+        ],
+        [
+          null,
+          "Customer 4",
+          {
+            "decimal": "11.000000000"
+          },
+          "RETAIL"
+        ],
+        [
+          null,
+          "Customer 4",
+          {
+            "decimal": "21.000000000"
+          },
+          "RETAIL"
+        ],
+        [
+          null,
+          "Customer 5",
+          {
+            "decimal": "1.000000000"
+          },
+          "BUSINESS"
+        ],
+        [
+          null,
+          "Customer 5",
+          {
+            "decimal": "11.000000000"
+          },
+          "BUSINESS"
+        ],
+        [
+          null,
+          "Customer 5",
+          {
+            "decimal": "21.000000000"
+          },
+          "BUSINESS"
+        ],
+        [
+          null,
+          "Customer 6",
+          {
+            "decimal": "1.000000000"
+          },
+          "RETAIL"
+        ],
+        [
+          null,
+          "Customer 6",
+          {
+            "decimal": "11.000000000"
+          },
+          "RETAIL"
+        ],
+        [
+          null,
+          "Customer 6",
+          {
+            "decimal": "21.000000000"
+          },
+          "RETAIL"
+        ],
+        [
+          null,
+          "Customer 7",
+          {
+            "decimal": "1.000000000"
+          },
+          "BUSINESS"
+        ],
+        [
+          null,
+          "Customer 7",
+          {
+            "decimal": "11.000000000"
+          },
+          "BUSINESS"
+        ],
+        [
+          null,
+          "Customer 7",
+          {
+            "decimal": "21.000000000"
+          },
+          "BUSINESS"
+        ],
+        [
+          null,
+          "Customer 8",
+          {
+            "decimal": "1.000000000"
+          },
+          "RETAIL"
+        ],
+        [
+          null,
+          "Customer 8",
+          {
+            "decimal": "11.000000000"
+          },
+          "RETAIL"
+        ],
+        [
+          null,
+          "Customer 8",
+          {
+            "decimal": "21.000000000"
+          },
+          "RETAIL"
+        ],
+        [
+          null,
+          "Customer 9",
+          {
+            "decimal": "1.000000000"
+          },
+          "BUSINESS"
+        ],
+        [
+          null,
+          "Customer 9",
+          {
+            "decimal": "11.000000000"
+          },
+          "BUSINESS"
+        ],
+        [
+          null,
+          "Customer 9",
+          {
+            "decimal": "21.000000000"
+          },
+          "BUSINESS"
+        ]
+      ],
+      "duckdb_columns": [
+        "order_id",
+        "customer_id",
+        "customer_name",
+        "segment"
+      ],
+      "duckdb_types": [
+        "INTEGER",
+        "INTEGER",
+        "VARCHAR",
+        "VARCHAR"
+      ]
+    },
+    {
+      "id": "join_left_semi",
+      "yaml": "join:\n- table_from:\n  - ord\n  - customer_id\n  table_to:\n  - cust\n  - cust_id\n  type: left_semi\nselect_final:\n- - order_id\n  - order_id\n- - customer_id\n  - customer_id\ntables:\n- alias: ord\n  name: orders\n- alias: cust\n  fields:\n  - - customer_id\n    - cust_id\n  - - name\n    - name\n  - - segment\n    - segment\n  name: customers\n",
+      "columns": [
+        "customer_id",
+        "order_id"
+      ],
+      "rows_dataframe": [
+        [
+          {
+            "decimal": "1.000000000"
+          },
+          {
+            "decimal": "12.000000000"
+          }
+        ],
+        [
+          {
+            "decimal": "1.000000000"
+          },
+          {
+            "decimal": "2.000000000"
+          }
+        ],
+        [
+          {
+            "decimal": "1.000000000"
+          },
+          {
+            "decimal": "22.000000000"
+          }
+        ],
+        [
+          {
+            "decimal": "2.000000000"
+          },
+          {
+            "decimal": "13.000000000"
+          }
+        ],
+        [
+          {
+            "decimal": "2.000000000"
+          },
+          {
+            "decimal": "23.000000000"
+          }
+        ],
+        [
+          {
+            "decimal": "2.000000000"
+          },
+          {
+            "decimal": "3.000000000"
+          }
+        ],
+        [
+          {
+            "decimal": "3.000000000"
+          },
+          {
+            "decimal": "14.000000000"
+          }
+        ],
+        [
+          {
+            "decimal": "3.000000000"
+          },
+          {
+            "decimal": "24.000000000"
+          }
+        ],
+        [
+          {
+            "decimal": "3.000000000"
+          },
+          {
+            "decimal": "4.000000000"
+          }
+        ],
+        [
+          {
+            "decimal": "4.000000000"
+          },
+          {
+            "decimal": "15.000000000"
+          }
+        ],
+        [
+          {
+            "decimal": "4.000000000"
+          },
+          {
+            "decimal": "25.000000000"
+          }
+        ],
+        [
+          {
+            "decimal": "4.000000000"
+          },
+          {
+            "decimal": "5.000000000"
+          }
+        ],
+        [
+          {
+            "decimal": "5.000000000"
+          },
+          {
+            "decimal": "16.000000000"
+          }
+        ],
+        [
+          {
+            "decimal": "5.000000000"
+          },
+          {
+            "decimal": "26.000000000"
+          }
+        ],
+        [
+          {
+            "decimal": "5.000000000"
+          },
+          {
+            "decimal": "6.000000000"
+          }
+        ],
+        [
+          {
+            "decimal": "6.000000000"
+          },
+          {
+            "decimal": "17.000000000"
+          }
+        ],
+        [
+          {
+            "decimal": "6.000000000"
+          },
+          {
+            "decimal": "27.000000000"
+          }
+        ],
+        [
+          {
+            "decimal": "6.000000000"
+          },
+          {
+            "decimal": "7.000000000"
+          }
+        ],
+        [
+          {
+            "decimal": "7.000000000"
+          },
+          {
+            "decimal": "18.000000000"
+          }
+        ],
+        [
+          {
+            "decimal": "7.000000000"
+          },
+          {
+            "decimal": "28.000000000"
+          }
+        ],
+        [
+          {
+            "decimal": "7.000000000"
+          },
+          {
+            "decimal": "8.000000000"
+          }
+        ],
+        [
+          {
+            "decimal": "8.000000000"
+          },
+          {
+            "decimal": "19.000000000"
+          }
+        ],
+        [
+          {
+            "decimal": "8.000000000"
+          },
+          {
+            "decimal": "29.000000000"
+          }
+        ],
+        [
+          {
+            "decimal": "8.000000000"
+          },
+          {
+            "decimal": "9.000000000"
+          }
+        ]
+      ],
+      "duckdb_columns": [
+        "order_id",
+        "customer_id"
+      ],
+      "duckdb_types": [
+        "INTEGER",
+        "INTEGER"
+      ]
+    },
+    {
+      "id": "join_left_anti",
+      "yaml": "join:\n- table_from:\n  - ord\n  - customer_id\n  table_to:\n  - cust\n  - cust_id\n  type: left_anti\nselect_final:\n- - order_id\n  - order_id\n- - customer_id\n  - customer_id\ntables:\n- alias: ord\n  name: orders\n- alias: cust\n  fields:\n  - - customer_id\n    - cust_id\n  - - name\n    - name\n  - - segment\n    - segment\n  name: customers\n",
+      "columns": [
+        "customer_id",
+        "order_id"
+      ],
+      "rows_dataframe": [
+        [
+          {
+            "decimal": "99.000000000"
+          },
+          {
+            "decimal": "10.000000000"
+          }
+        ],
+        [
+          {
+            "decimal": "99.000000000"
+          },
+          {
+            "decimal": "20.000000000"
+          }
+        ],
+        [
+          {
+            "decimal": "99.000000000"
+          },
+          {
+            "decimal": "30.000000000"
+          }
+        ],
+        [
+          null,
+          {
+            "decimal": "1.000000000"
+          }
+        ],
+        [
+          null,
+          {
+            "decimal": "11.000000000"
+          }
+        ],
+        [
+          null,
+          {
+            "decimal": "21.000000000"
+          }
+        ]
+      ],
+      "duckdb_columns": [
+        "order_id",
+        "customer_id"
+      ],
+      "duckdb_types": [
+        "INTEGER",
+        "INTEGER"
+      ]
+    }
+  ]
+}

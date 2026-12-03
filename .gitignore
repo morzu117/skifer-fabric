@@ -1,0 +1,108 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# macOS
+.DS_Store
+
+# IDEs
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# Distribution / packaging
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+share/python-wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+MANIFEST
+
+# Unit test / coverage reports
+htmlcov/
+.tox/
+.nox/
+.coverage
+.coverage.*
+.cache
+nosetests.xml
+coverage.xml
+*.cover
+*.py,cover
+.hypothesis/
+.pytest_cache/
+cover/
+.pip-cache/
+.brain-runtime/
+
+# Environments
+.env
+.venv
+env/
+venv/
+ENV/
+env.bak/
+venv.bak/
+.pip-cache/
+
+# Spark / Databricks
+spark-warehouse/
+.spark-warehouse/
+metastore_db/
+derby.log
+*.crc
+*.parquet
+*.json
+!schemas/*.json
+!features/**/*.json
+!tests/data/openapi_snapshot.json
+# Example datasets are part of the deliverable: tests/test_examples.py runs every
+# example, and the blanket *.json above silently kept events.json out of the repo.
+!examples/**/*.json
+_SUCCESS
+/memory/feedback_workflow.md
+/memory/MEMORY.md
+/example/rapport_demo.pdf
+/.skifer_user
+/.skifer_proposals/
+/.skifer_adaptive.db
+/.skifer_candidates.db
+/.skifer_knowledge.db
+/.skifer_evaluations/
+
+# gstack / gbrain
+/.gbrain-source
+# gbrain `put` write-through mirror files (page-id contains a colon)
+*:*.md
+# même miroir quand l'id de page utilise des / (les : sont refusés sous Windows)
+/skifer/
+# outillage local des agents : codegraph (Claude Code) et config/hooks écrits par Codex
+/.claude/
+/.codex/
+# donnée dérivée, reconstructible à l'identique par `codegraph init`
+/.codegraph/
+# config MCP du projet (index structurel) : commitée pour que les worktrees l'aient
+!/.mcp.json
+
+# MkDocs generated site
+/site/
+.skifer_observability.db
+claude_max_justification.txt
+
+# Reviewed SQL and parity snapshots are source fixtures, not generated runtime data.
+!tests/fixtures/snowflake_sql.json
+!tests/fixtures/fabric_sql.json
+!tests/fixtures/parity_reference.json

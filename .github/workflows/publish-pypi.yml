@@ -1,0 +1,43 @@
+# The repository maintainer must configure GitHub's `prod` environment protection
+# (allowed branches/tags and required reviewers) in the repository settings.
+name: Publish to PyPI
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-publish:
+    runs-on: ubuntu-latest
+    environment: prod
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Build distribution
+        run: |
+          python -m pip install build twine
+          python -m build
+
+      - name: Enforce the production release gate
+        env:
+          RELEASE_REF: ${{ github.ref }}
+        run: python scripts/check_release.py --dist-dir dist --ref "$RELEASE_REF"
+
+      - name: Check distribution
+        run: python -m twine check dist/*
+
+      - name: Publish to PyPI
+        uses: pypa/gh-action-pypi-publish@release/v1
+        with:
+          password: ${{ secrets.PRODAPITOKENPYPI }}
